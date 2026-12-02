@@ -1,0 +1,89 @@
+// ==========================================
+// View My Startup (VMS)
+// Prisma Schema
+// DBMS: PostgreSQL
+// DB 구조 관리: DDL SQL
+// Prisma Migration 및 db push 미사용
+// ==========================================
+
+// Prisma Client 생성 설정
+generator client {
+  provider               = "prisma-client"
+  output                 = "../generated/prisma"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+  moduleFormat           = "esm"
+}
+
+// PostgreSQL 데이터베이스 설정
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// 1. 기업 (Company)
+// CHECK 제약조건은 PostgreSQL DDL에서 관리
+// ==========================================
+
+model Company {
+  // 기업 고유 식별자
+  id Int @id(map: "pk_companies") @default(autoincrement())
+
+  // 기업 기본 정보
+  name        String @db.VarChar(100)
+  category    String @db.VarChar(50)
+  description String
+
+  // 기업 주요 지표
+  funding   BigInt
+  revenue   BigInt
+  employees Int
+
+  // 기업 로고
+  logoUrl String? @map("logo_url")
+
+  // 누적 비교 횟수
+  myCompareCount Int @default(0) @map("my_compare_count")
+  compareCount   Int @default(0) @map("compare_count")
+
+  // 생성 및 수정 일시
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // 투자 기록과의 관계
+  investments Investment[]
+
+  // 실제 PostgreSQL 테이블명
+  @@map("companies")
+}
+
+// ==========================================
+// 2. 모의 투자 (Investment)
+// CHECK 제약조건은 PostgreSQL DDL에서 관리
+// ==========================================
+
+model Investment {
+  // 투자 기록 고유 식별자
+  id Int @id(map: "pk_investments") @default(autoincrement())
+
+  // 투자 대상 기업
+  companyId Int @map("company_id")
+
+  // 모의 투자 정보
+  investorName String @map("investor_name") @db.VarChar(100)
+  amount       BigInt
+  comment      String
+
+  // 투자 비밀번호 해시
+  passwordHash String @map("password_hash")
+
+  // 생성 및 수정 일시
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // 기업과의 관계
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "fk_investments_company_id")
+
+  // 실제 PostgreSQL 테이블명
+  @@map("investments")
+}
