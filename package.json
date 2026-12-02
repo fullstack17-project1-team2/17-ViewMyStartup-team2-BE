@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch --watch-preserve-output app.js",
     "start": "node app.js",
+    "docs": "node docs-server.js",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:status": "docker compose ps",
@@ -28,7 +29,9 @@
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "pg": "^8.23.1",
-    "superstruct": "^2.0.2"
+    "superstruct": "^2.0.2",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "prisma": "^7.10.1"

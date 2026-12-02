@@ -6,6 +6,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./swagger.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
@@ -55,6 +57,10 @@ app.use(express.json({ limit: "1mb" }));
 
 // 9. 정적 이미지 제공
 app.use("/images", express.static(path.join(__dirname, "public", "images")));
+
+// Swagger UI 및 OpenAPI 명세
+app.get("/openapi.json", (req, res) => res.json(swaggerSpec));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // 10. 서버 상태 확인 API
 app.get("/health", (req, res) => {
@@ -117,9 +123,14 @@ async function startServer() {
     console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
     console.log("================================");
   } catch (error) {
-    console.error("서버 실행에 실패했습니다.");
+    console.error("서버 실행에 실패했습니다.", error);
+    console.error(error);
 
-    await prisma.$disconnect();
+    try {
+      await prisma.$disconnect();
+    } catch (disconnectError) {
+      console.error("Prisma 연결 종료 중 오류가 발생했습니다.", disconnectError);
+    }
     process.exit(1);
   }
 }
