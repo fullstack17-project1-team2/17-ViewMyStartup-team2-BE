@@ -1,0 +1,16 @@
+node_modules
+generated
+
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+
+*.log
+coverage
+dist
+
+.DS_Store
+._*
