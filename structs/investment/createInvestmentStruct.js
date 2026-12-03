@@ -19,7 +19,7 @@ export const AmountStruct = coerce(
   refine(
     bigint(),
     "PositiveInvestmentAmount",
-    (value) => value > 0n && value <= 9223372036854775807n,
+    (value) => value >= 1000n && value <= 9223372036854775807n,
   ),
 
   string(),
