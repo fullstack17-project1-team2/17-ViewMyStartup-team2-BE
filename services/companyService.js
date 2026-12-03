@@ -17,6 +17,16 @@ const companyListSelect = {
   updatedAt: true,
 };
 
+const comparisonStatusSelect = {
+  id: true,
+  name: true,
+  category: true,
+  description: true,
+  logoUrl: true,
+  myCompareCount: true,
+  compareCount: true,
+};
+
 // 기업 선택 화면에서 사용할 전체 기업 목록
 export async function getCompanies(query) {
   const { page, size, keyword, category, sortBy, order } = query;
@@ -58,6 +68,19 @@ export async function getCompanyRankings() {
 }
 
 // 전체 기업 비교 현황 조회
-export async function getComparisonStatus() {
-  throw new NotImplementedException();
+export async function getComparisonStatus(query) {
+  const { page, size, sortBy, order } = query;
+  const { skip, take } = getPagination(page, size);
+
+  const [list, totalCount] = await Promise.all([
+    prisma.company.findMany({
+      select: comparisonStatusSelect,
+      orderBy: [{ [sortBy]: order }, { id: "asc" }],
+      skip,
+      take,
+    }),
+    prisma.company.count(),
+  ]);
+
+  return getPaginationData(list, totalCount);
 }
