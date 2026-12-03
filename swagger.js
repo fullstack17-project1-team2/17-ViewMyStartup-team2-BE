@@ -255,68 +255,26 @@ const options = {
             }
           }
         },
-        "ComparisonCompany": {
+        "ComparisonSelectionData": {
           "type": "object",
           "required": [
-            "id",
-            "name",
-            "category",
-            "description",
-            "logoUrl",
-            "funding",
-            "revenue",
-            "employees",
-            "investmentRank",
-            "myCompareCount",
-            "compareCount"
+            "myCompanyId",
+            "targetCompanyIds"
           ],
           "properties": {
-            "id": {
+            "myCompanyId": {
               "type": "integer",
               "description": "양의 정수 ID",
               "minimum": 1
             },
-            "name": {
-              "type": "string"
-            },
-            "category": {
-              "type": "string"
-            },
-            "description": {
-              "type": "string"
-            },
-            "funding": {
-              "type": "string",
-              "description": "원 단위 정수 문자열"
-            },
-            "revenue": {
-              "type": "string",
-              "description": "원 단위 정수 문자열"
-            },
-            "employees": {
-              "type": "integer"
-            },
-            "logoUrl": {
-              "type": "string",
-              "nullable": true
-            },
-            "myCompareCount": {
-              "type": "integer"
-            },
-            "compareCount": {
-              "type": "integer"
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "investmentRank": {
-              "type": "integer",
-              "description": "전체 기업 순위 (RANK 방식)"
+            "targetCompanyIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
             }
           }
         },
@@ -668,24 +626,6 @@ const options = {
           },
           "required": [
             "password"
-          ]
-        },
-        "ComparisonResultData": {
-          "type": "object",
-          "properties": {
-            "myCompany": {
-              "$ref": "#/components/schemas/ComparisonCompany"
-            },
-            "targets": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ComparisonCompany"
-              }
-            }
-          },
-          "required": [
-            "myCompany",
-            "targets"
           ]
         },
         "RankingsData": {
