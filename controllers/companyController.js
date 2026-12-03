@@ -12,6 +12,14 @@ export async function getCompanies(req, res) {
   return successResponse(res, result, "기업 목록 조회에 성공했습니다.");
 }
 
+// GET /companies/by-ids?ids=1,2
+export async function getCompaniesByIds(req, res) {
+  const { ids } = req.validated.query;
+  const result = await companyService.getCompaniesByIds(ids);
+
+  return successResponse(res, result, "기업 정보 조회에 성공했습니다.");
+}
+
 // 2. 기업 상세 정보 조회
 // GET /companies/:id
 export async function getCompanyDetail(req, res) {

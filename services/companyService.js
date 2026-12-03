@@ -1,4 +1,5 @@
 import prisma from "../config/prisma.js";
+import NotFoundException from "../exceptions/NotFoundException.js";
 import NotImplementedException from "../exceptions/NotImplementedException.js";
 import { getPagination, getPaginationData } from "../utils/pagination.js";
 
@@ -45,6 +46,21 @@ export async function getCompanies(query) {
   ]);
 
   return getPaginationData(list, totalCount);
+}
+
+// 비교 결과 화면에서 선택된 기업 정보를 한 번의 DB 조회로 가져옵니다.
+export async function getCompaniesByIds(ids) {
+  const companies = await prisma.company.findMany({
+    where: { id: { in: ids } },
+    select: companyListSelect,
+  });
+
+  if (companies.length !== ids.length) {
+    throw new NotFoundException("요청한 기업을 찾을 수 없습니다.");
+  }
+
+  const companiesById = new Map(companies.map((company) => [company.id, company]));
+  return ids.map((id) => companiesById.get(id));
 }
 
 // 기업 상세 정보 조회
