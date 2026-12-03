@@ -11,7 +11,6 @@ export default function errorHandler(err, req, res, next) {
 
   // 2. Superstruct 유효성 검사 오류
   if (err instanceof StructError) {
-    console.log(err.failures());
     return errorResponse(
       res,
       400,
