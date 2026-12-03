@@ -10,6 +10,7 @@ import {
 import { PaginationStruct } from "../structs/common/paginationStruct.js";
 
 import { GetCompanyListStruct } from "../structs/company/getCompanyListStruct.js";
+import { GetCompaniesByIdsStruct } from "../structs/company/getCompaniesByIdsStruct.js";
 
 import { GetCompanyRankingsStruct } from "../structs/company/getCompanyRankingsStruct.js";
 
@@ -17,6 +18,7 @@ import { GetComparisonStatusStruct } from "../structs/company/getComparisonStatu
 
 import {
   getCompanies,
+  getCompaniesByIds,
   getCompanyDetail,
   getCompanyRankings,
   getComparisonStatus,
@@ -145,6 +147,51 @@ const router = Router();
  */
 // 1. 전체 기업 목록 조회
 router.get("/", validate(GetCompanyListStruct, "query"), getCompanies);
+
+/**
+ * @openapi
+ * /companies/by-ids:
+ *   get:
+ *     tags:
+ *       - Company
+ *     summary: ID 목록으로 기업 정보 일괄 조회
+ *     description: 비교 결과 화면에서 선택한 내 기업과 비교 기업의 정보를 한 번에 조회합니다. ID는 중복 없이 1~6개 전달할 수 있습니다.
+ *     parameters:
+ *       - in: query
+ *         name: ids
+ *         required: true
+ *         description: 기업 ID 목록 (쉼표로 구분)
+ *         schema:
+ *           type: string
+ *           example: "1,2,3"
+ *     responses:
+ *       "200":
+ *         description: 기업 정보 조회 성공
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     $ref: "#/components/schemas/Company"
+ *       "400":
+ *         $ref: "#/components/responses/400"
+ *       "404":
+ *         $ref: "#/components/responses/404"
+ *       "500":
+ *         $ref: "#/components/responses/500"
+ */
+router.get(
+  "/by-ids",
+  validate(GetCompaniesByIdsStruct, "query"),
+  getCompaniesByIds,
+);
 
 /**
  * @openapi
