@@ -1,6 +1,7 @@
 import prisma from "../config/prisma.js";
 import bcrypt from "bcrypt";
-import NotImplementedException from "../exceptions/NotImplementedException.js";
+import NotFoundException from "../exceptions/NotFoundException.js";
+// import NotImplementedException from "../exceptions/NotImplementedException.js";
 
 // // 1. 기업별 모의 투자 내역 조회
 // export async function getCompanyInvestments(companyId, query) {
@@ -15,7 +16,10 @@ export async function createInvestment(companyId, data) {
     where: { id: companyId },
   });
 
+  console.log("기업 조회 결과:", company);
+
   if (!company) {
+    console.log("기업 없음 - 예외 발생 직전");
     throw new NotFoundException("기업을 찾을 수 없습니다");
   }
 

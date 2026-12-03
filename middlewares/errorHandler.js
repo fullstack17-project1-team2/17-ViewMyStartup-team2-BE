@@ -11,6 +11,7 @@ export default function errorHandler(err, req, res, next) {
 
   // 2. Superstruct 유효성 검사 오류
   if (err instanceof StructError) {
+    console.log(err.failures());
     return errorResponse(
       res,
       400,
@@ -88,7 +89,7 @@ export default function errorHandler(err, req, res, next) {
   }
 
   // 7. 예상하지 못한 서버 내부 오류
-  console.error("[Server Error] Unexpected error");
+  console.error("[Server Error] Unexpected error", err);
 
   return errorResponse(
     res,
