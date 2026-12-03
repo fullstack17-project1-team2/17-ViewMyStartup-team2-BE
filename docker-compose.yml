@@ -30,8 +30,11 @@ services:
       # 3. 초기 기업 데이터 삽입
       - ./sql/dml/01_company_dml.sql:/docker-entrypoint-initdb.d/03_company_dml.sql:ro
 
-      # 4. 개발용 모의 투자 데이터 삽입
-      - ./sql/dml/02_investment_dml.sql:/docker-entrypoint-initdb.d/04_investment_dml.sql:ro
+      # 4. Figma 화면 예시 기업 추가
+      - ./sql/dml/03_figma_example_companies_dml.sql:/docker-entrypoint-initdb.d/04_figma_example_companies_dml.sql:ro
+
+      # 5. 개발용 모의 투자 데이터 삽입
+      - ./sql/dml/02_investment_dml.sql:/docker-entrypoint-initdb.d/05_investment_dml.sql:ro
 
     healthcheck:
       test:
