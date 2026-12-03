@@ -58,4 +58,10 @@ const router = Router();
 // 1. 기업 비교 확정 및 결과 반환
 router.post("/", validate(CreateComparisonStruct, "body"), createComparison);
 
+router.get(
+  "/result",
+  validate(GetComparisonResultStruct, "query"),
+  getComparisonResult,
+);
+
 export default router;
