@@ -74,7 +74,7 @@ vms-backend/
 │   └── dml/
 │       ├── 01_company_dml.sql
 │       └── 02_investment_dml.sql
-├── public/images/companies/       # 기업 로고 20개
+├── public/images/companies/       # 초기 기업 로고 20개
 ├── prisma7.config.ts
 ├── docker-compose.yml
 ├── .dockerignore
@@ -198,9 +198,12 @@ erDiagram
 | 1 | sql/ddl/01_company_ddl.sql | 기업 테이블 생성 |
 | 2 | sql/ddl/02_investment_ddl.sql | 투자 테이블 생성 |
 | 3 | sql/dml/01_company_dml.sql | 초기 기업 20개 삽입 |
-| 4 | sql/dml/02_investment_dml.sql | 개발용 모의 투자 50개 삽입 |
+| 4 | sql/dml/03_figma_example_companies_dml.sql | Figma 화면 예시 기업 13개 추가 |
+| 5 | sql/dml/02_investment_dml.sql | 개발용 모의 투자 50개 삽입 |
 
-Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합니다. 초기 개발 데이터 기준 기업 20개, 투자 50개, 투자 기업 16개, 모의 투자 총액 175,000,000,000원입니다. 기존 데이터는 `vms_postgres_v2_data`라는 Compose 볼륨에 유지됩니다(실제 이름에는 프로젝트 접두사가 붙을 수 있습니다).
+Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합니다. 초기 개발 데이터 기준 기업 33개(기존 20개와 Figma 예시 13개), 투자 50개, 투자 기업 16개, 모의 투자 총액 175,000,000,000원입니다. Figma 예시 기업의 지표는 개발용 임시 값이며 로고는 등록되어 있지 않습니다. 기존 데이터는 `vms_postgres_v2_data`라는 Compose 볼륨에 유지됩니다(실제 이름에는 프로젝트 접두사가 붙을 수 있습니다).
+
+기존 DB 볼륨을 사용하는 경우 초기화 스크립트가 자동 재실행되지 않습니다. 해당 DB에서 `sql/dml/03_figma_example_companies_dml.sql`을 한 번 실행하면 중복 없이 Figma 예시 기업을 추가할 수 있습니다.
 
 기존 볼륨에서는 초기 SQL이 자동 재실행되지 않습니다. `docker compose down -v`는 볼륨 삭제를 수반하므로 임의 실행하지 않습니다. 초기화 실패 시 로그와 데이터 상태를 확인하고 팀과 협의하여 복구합니다.
 
