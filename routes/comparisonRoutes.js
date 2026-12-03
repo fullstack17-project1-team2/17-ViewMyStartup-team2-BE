@@ -14,7 +14,7 @@ const router = Router();
  *   post:
  *     tags:
  *       - Comparison
- *     summary: 기업 비교 확정 및 결과 반환
+ *     summary: 비교 기업 선택 횟수 누적 및 ID 반환
  *     responses:
  *       "200":
  *         description: 비교 성공
@@ -28,7 +28,7 @@ const router = Router();
  *                 message:
  *                   type: string
  *                 data:
- *                   $ref: "#/components/schemas/ComparisonResultData"
+ *                   $ref: "#/components/schemas/ComparisonSelectionData"
  *               required:
  *                 - success
  *                 - message
@@ -37,30 +37,9 @@ const router = Router();
  *               success: true
  *               message: 기업 비교에 성공했습니다.
  *               data:
- *                 myCompany:
- *                   id: 1
- *                   name: 기업 A
- *                   category: 핀테크
- *                   description: 금융 서비스 기업
- *                   logoUrl: null
- *                   funding: "150000000000"
- *                   revenue: "85000000000"
- *                   employees: 500
- *                   myCompareCount: 4
- *                   compareCount: 8
- *                   investmentRank: 1
- *                 targets:
- *                   - id: 2
- *                     name: 기업 B
- *                     category: 에듀테크
- *                     description: 온라인 학습 기업
- *                     logoUrl: null
- *                     funding: "90000000000"
- *                     revenue: "42000000000"
- *                     employees: 320
- *                     myCompareCount: 0
- *                     compareCount: 1
- *                     investmentRank: 2
+ *                 myCompanyId: 1
+ *                 targetCompanyIds:
+ *                   - 2
  *       "400":
  *         $ref: "#/components/responses/400"
  *       "404":
