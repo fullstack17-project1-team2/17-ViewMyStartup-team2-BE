@@ -30,6 +30,7 @@ export async function createComparison({ myCompanyId, targetCompanyIds }) {
   });
 }
 
+// 나의 기업 비교 결과 - 비교 결과 확인하기
 export async function getComparisonResult({
   myCompanyId,
   targetCompanyIds,
@@ -63,3 +64,4 @@ export async function getComparisonResult({
 
   return { myCompany, targets };
 }
+
