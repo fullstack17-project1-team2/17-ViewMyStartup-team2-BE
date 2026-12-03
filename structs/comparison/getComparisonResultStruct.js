@@ -1,4 +1,13 @@
-import { object, array, coerce, string, refine } from "superstruct";
+import {
+  object,
+  array,
+  coerce,
+  string,
+  refine,
+  defaulted,
+  enums,
+  create,
+} from "superstruct";
 import { PathIdStruct } from "../common/idStruct.js";
 import { TargetIdsStruct } from "./createComparisonStruct.js";
 
@@ -6,7 +15,7 @@ import { TargetIdsStruct } from "./createComparisonStruct.js";
 const QueryTargetIdsStruct = coerce(
   TargetIdsStruct,
   array(string()),
-  (values) => values.map(Number),
+  (values) => values.map((value) => create(value, PathIdStruct)),
 );
 
 // 비교 기업이 1개일 경우에도 배열로 변환
@@ -21,6 +30,8 @@ export const GetComparisonResultStruct = refine(
   object({
     myCompanyId: PathIdStruct,
     targetCompanyIds: QueryTargetIdsArrayStruct,
+    sortBy: defaulted(enums(["funding", "revenue", "employees"]), "funding"),
+    order: defaulted(enums(["asc", "desc"]), "desc"),
   }),
   "ExcludeMyCompany",
   (value) => !value.targetCompanyIds.includes(value.myCompanyId),

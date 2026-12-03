@@ -11,3 +11,11 @@ export async function createComparison(req, res) {
 
   return successResponse(res, result, "기업 비교에 성공했습니다.");
 }
+
+export async function getComparisonResult(req, res) {
+  const data = req.validated.query;
+
+  const result = await comparisonService.getComparisonResult(data);
+
+  return successResponse(res, result, "기업 비교 결과 조회에 성공했습니다.");
+}
