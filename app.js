@@ -37,7 +37,10 @@ const __dirname = path.dirname(__filename);
 
 // 7. 환경변수 설정
 const PORT = Number(process.env.PORT ?? 3000);
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const CLIENT_URLS = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((url) => url.trim())
+  .filter(Boolean);
 
 // 포트 유효성 검사
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
@@ -49,7 +52,7 @@ app.disable("x-powered-by");
 
 app.use(
   cors({
-    origin: CLIENT_URL,
+    origin: CLIENT_URLS,
   }),
 );
 
@@ -119,7 +122,7 @@ async function startServer() {
     console.log("================================");
     console.log("View My Startup Backend");
     console.log(`Server: http://localhost:${PORT}`);
-    console.log(`Client: ${CLIENT_URL}`);
+    console.log(`Client: ${CLIENT_URLS.join(", ")}`);
     console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
     console.log("================================");
   } catch (error) {
