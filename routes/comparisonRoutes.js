@@ -4,7 +4,8 @@ import validate from "../middlewares/validate.js";
 
 import { CreateComparisonStruct } from "../structs/comparison/createComparisonStruct.js";
 
-import { createComparison } from "../controllers/comparisonController.js";
+import { createComparison, getComparisonResult } from "../controllers/comparisonController.js";
+import { GetComparisonResultStruct } from "../structs/comparison/getComparisonResultStruct.js";
 
 const router = Router();
 
@@ -55,6 +56,7 @@ const router = Router();
  *           schema:
  *             $ref: "#/components/schemas/ComparisonRequest"
  */
+
 // 1. 기업 비교 확정 및 결과 반환
 router.post("/", validate(CreateComparisonStruct, "body"), createComparison);
 
