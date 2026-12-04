@@ -30,7 +30,11 @@ export const AmountStruct = coerce(
 );
 
 // 4. 비밀번호 검증
-export const PasswordStruct = size(string(), 4, 20);
+export const PasswordStruct = refine(
+  size(string(), 4, 20),
+  "PasswordWithoutWhitespace",
+  (value) => !/\s/.test(value),
+);
 
 // 5. 모의 투자 등록 요청 검증
 export const CreateInvestmentStruct = refine(
