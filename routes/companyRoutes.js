@@ -283,6 +283,7 @@ router.get(
  *         schema:
  *           type: integer
  *           minimum: 1
+ *           maximum: 2147483647
  *       - name: sortBy
  *         in: query
  *         required: false
@@ -429,6 +430,7 @@ router.get(
  *         schema:
  *           type: integer
  *           minimum: 1
+ *           maximum: 2147483647
  *     requestBody:
  *       required: true
  *       content:

@@ -16,10 +16,7 @@ export async function createInvestment(companyId, data) {
     where: { id: companyId },
   });
 
-  console.log("기업 조회 결과:", company);
-
   if (!company) {
-    console.log("기업 없음 - 예외 발생 직전");
     throw new NotFoundException("기업을 찾을 수 없습니다");
   }
 
