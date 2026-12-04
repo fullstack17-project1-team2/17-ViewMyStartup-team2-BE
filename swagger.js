@@ -562,14 +562,17 @@ const options = {
               "type": "string",
               "minLength": 4,
               "maxLength": 20,
-              "format": "password"
+              "format": "password",
+              "pattern": "^[^\\s\\u0085]*$",
+              "description": "4~20자여야 하며 공백 문자(앞·뒤·중간 공백, 탭, 줄바꿈, U+0085 등)를 포함할 수 없습니다."
             },
             "passwordConfirm": {
               "type": "string",
               "minLength": 4,
               "maxLength": 20,
               "format": "password",
-              "description": "password와 정확히 일치해야 합니다."
+              "pattern": "^[^\\s\\u0085]*$",
+              "description": "4~20자여야 하며 공백 문자(앞·뒤·중간 공백, 탭, 줄바꿈, U+0085 등)를 포함할 수 없습니다. password와 정확히 일치해야 합니다."
             }
           },
           "required": [
@@ -593,7 +596,9 @@ const options = {
               "type": "string",
               "minLength": 4,
               "maxLength": 20,
-              "format": "password"
+              "format": "password",
+              "pattern": "^[^\\s\\u0085]*$",
+              "description": "4~20자여야 하며 공백 문자(앞·뒤·중간 공백, 탭, 줄바꿈, U+0085 등)를 포함할 수 없습니다."
             }
           },
           "required": [
@@ -608,7 +613,9 @@ const options = {
               "type": "string",
               "minLength": 4,
               "maxLength": 20,
-              "format": "password"
+              "format": "password",
+              "pattern": "^[^\\s\\u0085]*$",
+              "description": "4~20자여야 하며 공백 문자(앞·뒤·중간 공백, 탭, 줄바꿈, U+0085 등)를 포함할 수 없습니다."
             }
           },
           "required": [
