@@ -33,7 +33,7 @@ export const AmountStruct = coerce(
 export const PasswordStruct = refine(
   size(string(), 4, 20),
   "PasswordWithoutWhitespace",
-  (value) => !/\s/.test(value),
+  (value) => !/[\s\u0085]/.test(value),
 );
 
 // 5. 모의 투자 등록 요청 검증
