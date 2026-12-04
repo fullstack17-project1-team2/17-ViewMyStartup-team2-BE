@@ -29,3 +29,39 @@ export async function createComparison({ myCompanyId, targetCompanyIds }) {
     return { myCompanyId, targetCompanyIds };
   });
 }
+
+// 나의 기업 비교 결과 - 비교 결과 확인하기
+export async function getComparisonResult({
+  myCompanyId,
+  targetCompanyIds,
+  sortBy,
+  order,
+}) {
+  const companyIds = [myCompanyId, ...targetCompanyIds];
+
+  const companies = await prisma.company.findMany({
+    where: {
+      id: {
+        in: companyIds,
+      },
+    },
+    omit: {
+      myCompareCount: true,
+      compareCount: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+    orderBy: [{ [sortBy]: order }, { id: "asc" }],
+  });
+
+  if (companyIds.length !== companies.length) {
+    throw new NotFoundException("기업을 찾을 수 없습니다.");
+  }
+
+  const myCompany = companies.find((company) => company.id === myCompanyId);
+
+  const targets = companies.filter((company) => company.id !== myCompanyId);
+
+  return { myCompany, targets };
+}
+

@@ -22,7 +22,7 @@ export async function getCompanyDetail(req, res) {
   return successResponse(res, result, "기업 상세 정보 조회에 성공했습니다.");
 }
 
-// 3. 내 기업 기준 주변 순위 조회
+// 3. 나의 기업 비교 결과  - 기업 순위 확인하기
 // GET /companies/:id/rankings
 export async function getCompanyRankings(req, res) {
   const { id } = req.validated.params;

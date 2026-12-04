@@ -283,6 +283,7 @@ router.get(
  *         schema:
  *           type: integer
  *           minimum: 1
+ *           maximum: 2147483647
  *       - name: sortBy
  *         in: query
  *         required: false
@@ -304,7 +305,7 @@ router.get(
  *             - desc
  *           default: desc
  */
-// 3. 내 기업 기준 주변 순위 조회
+// 3. 나의 기업 비교 결과  - 기업 순위 확인하기
 router.get(
   "/:id/rankings",
   validate(IdParamsStruct, "params"),
@@ -429,6 +430,7 @@ router.get(
  *         schema:
  *           type: integer
  *           minimum: 1
+ *           maximum: 2147483647
  *     requestBody:
  *       required: true
  *       content:

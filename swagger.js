@@ -235,23 +235,9 @@ const options = {
               "type": "string",
               "nullable": true
             },
-            "myCompareCount": {
-              "type": "integer"
-            },
-            "compareCount": {
-              "type": "integer"
-            },
-            "createdAt": {
-              "type": "string",
-              "format": "date-time"
-            },
-            "updatedAt": {
-              "type": "string",
-              "format": "date-time"
-            },
             "investmentRank": {
               "type": "integer",
-              "description": "sortBy 기준 전체 기업 순위 (RANK 방식)"
+              "description": "요청한 지표와 방향을 기준으로 계산한 전체 기업 순위입니다. 동률에는 같은 순위를 부여하고 다음 순위를 건너뜁니다(예: 1, 2, 2, 4). 동률은 ID 오름차순으로 표시합니다."
             }
           }
         },
@@ -560,18 +546,17 @@ const options = {
           "properties": {
             "investorName": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 100
+              "description": "양끝 공백을 제거한 뒤 1~100자여야 합니다."
             },
             "amount": {
               "type": "string",
-              "description": "BIGINT 범위 내 양의 정수 문자열",
-              "pattern": "^[1-9][0-9]{0,18}$"
+              "description": "원 단위 숫자 문자열입니다. 선행 0을 포함해 1~19자리를 허용하며, 정수로 변환한 값이 1,000원 이상 9,223,372,036,854,775,807원 이하여야 합니다.",
+              "pattern": "^[0-9]{1,19}$",
+              "example": "1000"
             },
             "comment": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 1000
+              "description": "양끝 공백을 제거한 뒤 1~1,000자여야 합니다."
             },
             "password": {
               "type": "string",
@@ -583,7 +568,8 @@ const options = {
               "type": "string",
               "minLength": 4,
               "maxLength": 20,
-              "format": "password"
+              "format": "password",
+              "description": "password와 정확히 일치해야 합니다."
             }
           },
           "required": [
@@ -592,7 +578,8 @@ const options = {
             "comment",
             "password",
             "passwordConfirm"
-          ]
+          ],
+          "additionalProperties": false
         },
         "InvestmentUpdateRequest": {
           "type": "object",
@@ -638,19 +625,89 @@ const options = {
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/RankCompany"
-              }
+              },
+              "description": "정렬 결과에서 내 기업 앞의 기업입니다. desc에서는 지표값이 큰 쪽, asc에서는 작은 쪽이며, 동률이면 ID가 작은 기업도 포함될 수 있습니다.",
+              "maxItems": 4
             },
             "lower": {
               "type": "array",
               "items": {
                 "$ref": "#/components/schemas/RankCompany"
-              }
+              },
+              "description": "정렬 결과에서 내 기업 뒤의 기업입니다. desc에서는 지표값이 작은 쪽, asc에서는 큰 쪽이며, 동률이면 ID가 큰 기업도 포함될 수 있습니다.",
+              "maxItems": 4
             }
           },
           "required": [
             "myCompany",
             "higher",
             "lower"
+          ],
+          "description": "내 기업을 포함해 최대 5개 기업을 반환합니다. 내 기업 앞뒤에서 각각 최대 2개를 우선 선택하고 한쪽이 부족하면 반대쪽에서 보충합니다. 전체 기업이 5개 미만이면 모두 반환합니다."
+        },
+        "ComparisonResultCompany": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "category",
+            "description",
+            "logoUrl",
+            "funding",
+            "revenue",
+            "employees"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "양의 정수 ID",
+              "minimum": 1
+            },
+            "name": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "funding": {
+              "type": "string",
+              "description": "원 단위 정수 문자열"
+            },
+            "revenue": {
+              "type": "string",
+              "description": "원 단위 정수 문자열"
+            },
+            "employees": {
+              "type": "integer"
+            },
+            "logoUrl": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        },
+        "ComparisonResultData": {
+          "type": "object",
+          "properties": {
+            "myCompany": {
+              "$ref": "#/components/schemas/ComparisonResultCompany"
+            },
+            "targets": {
+              "type": "array",
+              "description": "요청 지표와 방향으로 정렬한 비교 기업 목록입니다. 동률은 ID 오름차순입니다.",
+              "minItems": 1,
+              "maxItems": 5,
+              "items": {
+                "$ref": "#/components/schemas/ComparisonResultCompany"
+              }
+            }
+          },
+          "required": [
+            "myCompany",
+            "targets"
           ]
         },
         "NewsData": {
