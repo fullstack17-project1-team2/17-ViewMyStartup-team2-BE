@@ -1,37 +1,26 @@
 import { Router } from "express";
-
 import validate from "../middlewares/validate.js";
-
 import {
   IdParamsStruct,
   CompanyIdParamsStruct,
 } from "../structs/common/idStruct.js";
-
 import { PaginationStruct } from "../structs/common/paginationStruct.js";
-
 import { GetCompanyListStruct } from "../structs/company/getCompanyListStruct.js";
-
 import { GetCompanyRankingsStruct } from "../structs/company/getCompanyRankingsStruct.js";
-
 import { GetComparisonStatusStruct } from "../structs/company/getComparisonStatusStruct.js";
-
 import {
   getCompanies,
   getCompanyDetail,
   getCompanyRankings,
   getComparisonStatus,
 } from "../controllers/companyController.js";
-
 import {
   getCompanyInvestments,
   createInvestment,
 } from "../controllers/investmentController.js";
-
 import { CreateInvestmentStruct } from "../structs/investment/createInvestmentStruct.js";
 
 const router = Router();
-
-
 
 /**
  * @openapi
