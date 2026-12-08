@@ -36,6 +36,18 @@ services:
       # 5. 개발용 모의 투자 데이터 삽입
       - ./sql/dml/02_investment_dml.sql:/docker-entrypoint-initdb.d/05_investment_dml.sql:ro
 
+      # 6. Post 테이블 생성
+      - ./sql/ddl/03_post_ddl.sql:/docker-entrypoint-initdb.d/06_post_ddl.sql:ro
+
+      # 7. Comment 테이블 생성
+      - ./sql/ddl/04_comment_ddl.sql:/docker-entrypoint-initdb.d/07_comment_ddl.sql:ro
+
+      # 8. 개발용 게시글 데이터 삽입
+      - ./sql/dml/04_post_dml.sql:/docker-entrypoint-initdb.d/08_post_dml.sql:ro
+
+      # 9. 개발용 댓글 데이터 삽입
+      - ./sql/dml/05_comment_dml.sql:/docker-entrypoint-initdb.d/09_comment_dml.sql:ro
+
     healthcheck:
       test:
         [
