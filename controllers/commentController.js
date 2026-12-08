@@ -34,3 +34,14 @@ export async function updateComment(req, res) {
 
   return successResponse(res, result, "댓글 수정에 성공했습니다.");
 }
+
+// 4. 댓글 삭제
+// DELETE /comments/:commentId
+export async function deleteComment(req, res) {
+  const { commentId } = req.validated.params;
+  const { password } = req.validated.body;
+
+  await commentService.deleteComment(commentId, password);
+
+  return successResponse(res, null, "댓글 삭제에 성공했습니다.");
+}

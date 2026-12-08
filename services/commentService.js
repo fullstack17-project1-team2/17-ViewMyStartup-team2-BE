@@ -124,3 +124,19 @@ export async function updateComment(commentId, data) {
     throw toCommentNotFound(error);
   }
 }
+
+// 4. 댓글 삭제
+export async function deleteComment(commentId, password) {
+  const { passwordHash } = await findCommentWithHash(commentId);
+
+  await verifyPassword(password, passwordHash);
+
+  try {
+    await prisma.comment.delete({
+      where: { id: commentId },
+      select: { id: true },
+    });
+  } catch (error) {
+    throw toCommentNotFound(error);
+  }
+}
