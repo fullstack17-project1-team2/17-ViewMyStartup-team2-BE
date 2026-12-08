@@ -139,10 +139,67 @@ export async function deleteInvestment(investmentId, password) {
     where: { id: investmentId },
   });
 }
+*/
 
 /*
 // 5. 전체 기업 투자 현황 조회
 export async function getInvestmentStatus(query) {
-  throw new NotImplementedException();
+  const { page, size, sortBy, order } = query;
+  const companies = await prisma.company.findMany({
+    select: {
+      id: true,
+      name: true,
+      category: true,
+      description: true,
+      funding: true,
+      logoUrl: true,
+      investments: {
+        select: {
+          amount: true,
+        },
+      },
+    },
+  });
+  // 기업별 투자자 투자금액 합 구하기
+  const companiesWithTotal = companies.map((company) => {
+    const { investments, ...companyInfo } = company;
+
+    const totalInvestment = investments.reduce((sum, investment) => {
+      return sum + investment.amount;
+    }, 0n);
+
+    return { ...companyInfo, virtualInvestment: totalInvestment };
+  });
+
+  // 정렬
+  companiesWithTotal.sort((a, b) => {
+    if (a[sortBy] === b[sortBy]) {
+      return a.id - b.id;
+    }
+    const comparison = a[sortBy] > b[sortBy] ? 1 : -1;
+
+    return order === "asc" ? comparison : -comparison;
+  });
+
+  let rank = 0;
+  // 기업 순위 계산
+  const rankedCompanies = companiesWithTotal.map((company, index) => {
+    if (index === 0) {
+      rank = 1;
+    } else if (company[sortBy] !== companiesWithTotal[index - 1][sortBy]) {
+      rank = index + 1;
+    }
+
+    return { ...company, investmentRank: rank };
+  });
+
+  // 페이지네이션
+  const startIndex = (page - 1) * size;
+  const endIndex = startIndex + size;
+  const paginatedCompanies = rankedCompanies.slice(startIndex, endIndex);
+
+  return {
+    list: paginatedCompanies,
+    totalCount: rankedCompanies.length,
+  };
 }
-*/

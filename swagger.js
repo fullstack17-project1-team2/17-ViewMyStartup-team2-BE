@@ -268,6 +268,7 @@ const options = {
           "type": "object",
           "required": [
             "id",
+            "rank",
             "name",
             "category",
             "description",
@@ -285,6 +286,12 @@ const options = {
               "type": "integer",
               "description": "양의 정수 ID",
               "minimum": 1
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "검색 및 카테고리 필터링 전, 요청한 정렬 기준과 방향에 따른 전체 기업 순위입니다. 동일한 지표 값은 공동 순위로 처리합니다.",
+              "example": 1
             },
             "name": {
               "type": "string"

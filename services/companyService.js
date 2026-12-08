@@ -32,6 +32,8 @@ const comparisonStatusSelect = {
 export async function getCompanies(query) {
   const { page, size, keyword, category, sortBy, order } = query;
   const { skip, take } = getPagination(page, size);
+
+  // 1. 검색 조건 설정
   const where = {
     ...(category ? { category } : {}),
     ...(keyword?.trim()
@@ -44,18 +46,66 @@ export async function getCompanies(query) {
       : {}),
   };
 
-  const [list, totalCount] = await Promise.all([
-    prisma.company.findMany({
-      where,
-      select: companyListSelect,
-      orderBy: [{ [sortBy]: order }, { id: "asc" }],
-      skip,
-      take,
-    }),
-    prisma.company.count({ where }),
-  ]);
+  // 2. 정렬 조건 설정
+  const orderBy = [{ [sortBy]: order }, { id: "asc" }];
 
-  return getPaginationData(list, totalCount);
+  // 3. 전체 순위 계산용 데이터 및 기업 목록 조회
+  const [allCompanies, list, totalCount] = await prisma.$transaction(
+    [
+      prisma.company.findMany({
+        select: {
+          id: true,
+          [sortBy]: true,
+        },
+        orderBy,
+      }),
+
+      prisma.company.findMany({
+        where,
+        select: companyListSelect,
+        orderBy,
+        skip,
+        take,
+      }),
+
+      prisma.company.count({ where }),
+    ],
+    {
+      isolationLevel: "RepeatableRead",
+    },
+  );
+
+  // 4. 전체 기업 기준 순위 계산
+  const rankMap = new Map();
+  let rank = 0;
+
+  allCompanies.forEach((company, index) => {
+    const currentValue = company[sortBy];
+    const previousValue = allCompanies[index - 1]?.[sortBy];
+
+    // Date 객체는 시간값으로 변환하여 비교
+    const current =
+      currentValue instanceof Date ? currentValue.getTime() : currentValue;
+
+    const previous =
+      previousValue instanceof Date ? previousValue.getTime() : previousValue;
+
+    // 동일한 지표 값은 공동 순위 부여
+    if (index === 0 || current !== previous) {
+      rank = index + 1;
+    }
+
+    rankMap.set(company.id, rank);
+  });
+
+  // 5. 조회된 기업에 전체 순위 추가
+  const rankedList = list.map((company) => ({
+    ...company,
+    rank: rankMap.get(company.id),
+  }));
+
+  // 6. 페이지네이션 응답 반환
+  return getPaginationData(rankedList, totalCount);
 }
 
 // 기업 상세 정보 조회
