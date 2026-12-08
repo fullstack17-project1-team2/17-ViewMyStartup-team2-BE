@@ -12,6 +12,16 @@ export async function getPosts(req, res) {
   return successResponse(res, result, "게시글 조회에 성공했습니다.");
 }
 
+// 2. 게시글 상세 조회
+// GET /posts/:postId
+export async function getPostDetail(req, res) {
+  const { postId } = req.validated.params;
+
+  const result = await postService.getPostDetail(postId);
+
+  return successResponse(res, result, "게시글 조회에 성공했습니다.");
+}
+
 // 3. 게시글 등록
 // POST /posts
 export async function createPost(req, res) {

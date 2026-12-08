@@ -1,7 +1,10 @@
 import bcrypt from "bcrypt";
 
 import prisma from "../config/prisma.js";
+import NotFoundException from "../exceptions/NotFoundException.js";
 import { getPagination, getPaginationData } from "../utils/pagination.js";
+
+export const POST_NOT_FOUND_MESSAGE = "게시글을 찾을 수 없습니다.";
 
 // select: 필요한 필드만 DB에서 가져온다. passwordHash를 처음부터 조회하지 않으면
 // 실수로 응답에 섞여 나갈 일이 없다.
@@ -30,6 +33,14 @@ function toPostResponse({ _count, createdAt, updatedAt, ...post }) {
 // 10은 salt rounds이며 기존 투자 API와 같은 설정이다.
 export function hashPassword(password) {
   return bcrypt.hash(password, 10);
+}
+
+// Prisma P2025: 수정·삭제할 행이 없을 때 발생한다.
+// 존재 확인 직후 다른 요청이 먼저 삭제할 수도 있으므로 404로 바꿔 알려준다.
+function toPostNotFound(error) {
+  return error?.code === "P2025"
+    ? new NotFoundException(POST_NOT_FOUND_MESSAGE)
+    : error;
 }
 
 // LIKE 와일드카드 이스케이핑(escaping)
@@ -83,6 +94,24 @@ export async function getPosts(query) {
   ]);
 
   return getPaginationData(posts.map(toPostResponse), totalCount);
+}
+
+// 2. 게시글 상세 조회 (조회수 1 증가)
+export async function getPostDetail(postId) {
+  try {
+    // Atomic Increment: 현재 조회수를 읽고 1을 더해 저장하면 동시 요청에서
+    // 증가분이 덮어써질 수 있으므로, DB에서 직접 1을 더한다.
+    // Post.updatedAt에는 @updatedAt이 없어 조회수만 바뀌고 수정 일시는 유지된다.
+    const post = await prisma.post.update({
+      where: { id: postId },
+      data: { viewCount: { increment: 1 } },
+      select: postSelect,
+    });
+
+    return toPostResponse(post);
+  } catch (error) {
+    throw toPostNotFound(error);
+  }
 }
 
 // 3. 게시글 등록
