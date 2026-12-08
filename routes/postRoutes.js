@@ -3,6 +3,7 @@ import { Router } from "express";
 import validate from "../middlewares/validate.js";
 
 import { PostIdParamsStruct } from "../structs/common/idStruct.js";
+import { PaginationStruct } from "../structs/common/paginationStruct.js";
 import { GetPostListStruct } from "../structs/post/getPostListStruct.js";
 import { CreatePostStruct } from "../structs/post/createPostStruct.js";
 import { UpdatePostStruct } from "../structs/post/updatePostStruct.js";
@@ -17,6 +18,7 @@ import {
   deletePost,
 } from "../controllers/postController.js";
 import {
+  getComments,
   createComment,
 } from "../controllers/commentController.js";
 
@@ -45,6 +47,14 @@ router.delete(
   validate(PostIdParamsStruct, "params"),
   validate(DeletePostStruct, "body"),
   deletePost,
+);
+
+// 6. 댓글 목록 조회
+router.get(
+  "/:postId/comments",
+  validate(PostIdParamsStruct, "params"),
+  validate(PaginationStruct, "query"),
+  getComments,
 );
 
 // 7. 댓글 등록

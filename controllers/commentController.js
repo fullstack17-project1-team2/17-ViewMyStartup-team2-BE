@@ -2,6 +2,17 @@ import * as commentService from "../services/commentService.js";
 
 import { successResponse, createdResponse } from "../utils/response.js";
 
+// 1. 댓글 목록 조회
+// GET /posts/:postId/comments
+export async function getComments(req, res) {
+  const { postId } = req.validated.params;
+  const query = req.validated.query;
+
+  const result = await commentService.getComments(postId, query);
+
+  return successResponse(res, result, "댓글 조회에 성공했습니다.");
+}
+
 // 2. 댓글 등록
 // POST /posts/:postId/comments
 export async function createComment(req, res) {

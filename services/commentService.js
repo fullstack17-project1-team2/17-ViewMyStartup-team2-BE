@@ -1,5 +1,6 @@
 import prisma from "../config/prisma.js";
 import NotFoundException from "../exceptions/NotFoundException.js";
+import { getPagination, getPaginationData } from "../utils/pagination.js";
 import {
   POST_NOT_FOUND_MESSAGE,
   hashPassword,
@@ -20,6 +21,32 @@ async function findPost(postId) {
     where: { id: postId },
     select: { id: true },
   });
+}
+
+// 1. 댓글 목록 조회
+export async function getComments(postId, query) {
+  const { page, size } = query;
+  const { skip, take } = getPagination(page, size);
+
+  // "게시글 없음(404)"과 "댓글 없음(빈 목록)"을 구분한다.
+  if (!(await findPost(postId))) {
+    throw new NotFoundException(POST_NOT_FOUND_MESSAGE);
+  }
+
+  const where = { postId };
+  const [comments, totalCount] = await Promise.all([
+    prisma.comment.findMany({
+      where,
+      // 작성 시각이 같아도 페이지 순서가 흔들리지 않도록 id를 함께 정렬한다.
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      skip,
+      take,
+      select: commentSelect,
+    }),
+    prisma.comment.count({ where }),
+  ]);
+
+  return getPaginationData(comments, totalCount);
 }
 
 // 2. 댓글 등록
