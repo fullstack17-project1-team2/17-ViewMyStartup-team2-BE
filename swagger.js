@@ -462,15 +462,18 @@ const options = {
             },
             "link": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "nullable": true
             },
             "originalLink": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "nullable": true
             },
             "publishedAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "nullable": true
             }
           },
           "required": [
@@ -729,14 +732,19 @@ const options = {
           "properties": {
             "list": {
               "type": "array",
-              "maxItems": 4,
+              "maxItems": 3,
               "items": {
                 "$ref": "#/components/schemas/NewsItem"
               }
+            },
+            "isMock": {
+              "type": "boolean",
+              "description": "예시 뉴스 데이터 여부"
             }
           },
           "required": [
-            "list"
+            "list",
+            "isMock"
           ]
         },
         "DeleteData": {
