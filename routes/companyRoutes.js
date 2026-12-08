@@ -31,8 +31,6 @@ import { CreateInvestmentStruct } from "../structs/investment/createInvestmentSt
 
 const router = Router();
 
-
-
 /**
  * @openapi
  * /companies:
@@ -40,6 +38,7 @@ const router = Router();
  *     tags:
  *       - Company
  *     summary: 기업 목록 조회
+ *     description: 전체 기업을 요청한 정렬 기준과 방향으로 정렬하여 순위를 계산합니다. 검색 및 카테고리 필터링, 페이지네이션 이후에도 전체 순위를 유지하며, 동일한 지표 값은 공동 순위로 처리합니다.
  *     responses:
  *       "200":
  *         description: 조회 성공
@@ -74,6 +73,7 @@ const router = Router();
  *               data:
  *                 list:
  *                   - id: 1
+ *                     rank: 1
  *                     name: 토스
  *                     category: 핀테크
  *                     description: 금융 서비스 기업
