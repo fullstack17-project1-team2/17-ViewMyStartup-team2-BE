@@ -31,6 +31,8 @@ import { CreateInvestmentStruct } from "../structs/investment/createInvestmentSt
 
 const router = Router();
 
+
+
 /**
  * @openapi
  * /companies:
