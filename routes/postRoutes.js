@@ -197,7 +197,7 @@ router.post("/", validate(CreatePostStruct, "body"), createPost);
  *     tags:
  *       - Post
  *     summary: 게시글 수정
- *     description: 비밀번호 확인 후 수정합니다. 내용이 기존과 같으면 DB를 변경하지 않고 updatedAt을 유지합니다.
+ *     description: 비밀번호 확인 후 요청에 포함된 title, content를 기존 값과 같아도 저장하고 updatedAt을 갱신합니다. 보내지 않은 필드는 유지하며, 동일 필드의 동시 수정은 마지막으로 반영된 값이 저장됩니다.
  *     requestBody:
  *       required: true
  *       content:

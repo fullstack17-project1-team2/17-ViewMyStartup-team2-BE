@@ -144,40 +144,25 @@ export async function createPost(data) {
 export async function updatePost(postId, data) {
   const { title, content, password } = data;
 
-  const existing = await prisma.post.findUnique({
+  const post = await prisma.post.findUnique({
     where: { id: postId },
-    select: { ...postSelect, passwordHash: true },
+    select: { passwordHash: true },
   });
 
-  if (!existing) {
+  if (!post) {
     throw new NotFoundException(POST_NOT_FOUND_MESSAGE);
   }
 
-  // 변경 사항이 없어도 비밀번호는 반드시 먼저 확인한다.
-  const { passwordHash, ...post } = existing;
-  await verifyPassword(password, passwordHash);
-
-  const changes = {};
-
-  if (title !== undefined && title !== post.title) {
-    changes.title = title;
-  }
-
-  if (content !== undefined && content !== post.content) {
-    changes.content = content;
-  }
-
-  // 동일 내용 수정: 바뀐 것이 없으면 DB를 업데이트하지 않는다.
-  // 불필요한 쓰기를 막고, 수정 일시가 이유 없이 바뀌지 않게 한다.
-  if (Object.keys(changes).length === 0) {
-    return toPostResponse(post);
-  }
+  await verifyPassword(password, post.passwordHash);
 
   try {
     const updatedPost = await prisma.post.update({
       where: { id: postId },
-      // updatedAt: 조회수 증가와 구분하기 위해 내용이 바뀔 때만 직접 갱신한다.
-      data: { ...changes, updatedAt: new Date() },
+      // 기존 값과 비교하지 않고 요청한 필드를 모두 저장한다. 먼저 읽은 값과 비교하면
+      // 그 사이 다른 요청이 저장한 경우 요청한 필드가 빠질 수 있다.
+      // 보내지 않은 필드는 undefined이므로 Prisma가 수정하지 않는다.
+      // updatedAt: 조회수 증가와 구분하기 위해 게시글 수정 때만 직접 갱신한다.
+      data: { title, content, updatedAt: new Date() },
       select: postSelect,
     });
 

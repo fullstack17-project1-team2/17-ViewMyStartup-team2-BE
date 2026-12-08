@@ -103,14 +103,9 @@ export async function createComment(postId, data) {
 // 3. 댓글 수정
 export async function updateComment(commentId, data) {
   const { content, password } = data;
-  const { passwordHash, ...comment } = await findCommentWithHash(commentId);
+  const { passwordHash } = await findCommentWithHash(commentId);
 
   await verifyPassword(password, passwordHash);
-
-  // 동일 내용 수정: update를 호출하면 @updatedAt이 수정 일시를 바꾸므로 생략한다.
-  if (content === comment.content) {
-    return comment;
-  }
 
   try {
     // updatedAt은 Comment 모델의 @updatedAt이 자동으로 갱신한다.

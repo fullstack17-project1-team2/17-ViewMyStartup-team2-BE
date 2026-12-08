@@ -299,7 +299,7 @@ npm.cmd run db:board:setup
 
 기준 문서: **★VMS_API_1.2.1_Revised.pdf (2026-12-01, 18페이지)**. 팀 공유 문서를 참조합니다. 저장소 내 문서 경로는 아직 확정되지 않았습니다. Swagger UI는 서버 실행 후 `/api-docs/`에서, OpenAPI JSON은 `/openapi.json`에서 확인합니다.
 
-자유게시판·댓글 API(`/posts`, `/comments`)의 상세 요청·응답 및 검증 정책은 **자유게시판 API 명세서 v1.6**(독립 설계본, 팀 최종 승인 전)과 Swagger를 참조합니다.
+자유게시판·댓글 API(`/posts`, `/comments`)의 상세 요청·응답 및 검증 정책은 **자유게시판 API 명세서 v1.7**(독립 설계본, 팀 최종 승인 전)과 Swagger를 참조합니다.
 
 Base URL: `http://localhost:3000` (별도 `/api` 접두사 없음). 로그인/JWT를 사용하지 않습니다.
 
