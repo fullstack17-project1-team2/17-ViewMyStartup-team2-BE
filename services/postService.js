@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 
 import prisma from "../config/prisma.js";
+import ForbiddenException from "../exceptions/ForbiddenException.js";
 import NotFoundException from "../exceptions/NotFoundException.js";
 import { getPagination, getPaginationData } from "../utils/pagination.js";
 
@@ -33,6 +34,18 @@ function toPostResponse({ _count, createdAt, updatedAt, ...post }) {
 // 10은 salt rounds이며 기존 투자 API와 같은 설정이다.
 export function hashPassword(password) {
   return bcrypt.hash(password, 10);
+}
+
+// 해시는 원문으로 되돌릴 수 없으므로, bcrypt.compare로 입력값이 맞는지만 확인한다.
+export async function verifyPassword(password, passwordHash) {
+  const isMatch = await bcrypt.compare(password, passwordHash);
+
+  if (!isMatch) {
+    throw new ForbiddenException(
+      "비밀번호가 일치하지 않습니다.",
+      "INVALID_PASSWORD",
+    );
+  }
 }
 
 // Prisma P2025: 수정·삭제할 행이 없을 때 발생한다.
@@ -125,4 +138,51 @@ export async function createPost(data) {
   });
 
   return toPostResponse(post);
+}
+
+// 4. 게시글 수정
+export async function updatePost(postId, data) {
+  const { title, content, password } = data;
+
+  const existing = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { ...postSelect, passwordHash: true },
+  });
+
+  if (!existing) {
+    throw new NotFoundException(POST_NOT_FOUND_MESSAGE);
+  }
+
+  // 변경 사항이 없어도 비밀번호는 반드시 먼저 확인한다.
+  const { passwordHash, ...post } = existing;
+  await verifyPassword(password, passwordHash);
+
+  const changes = {};
+
+  if (title !== undefined && title !== post.title) {
+    changes.title = title;
+  }
+
+  if (content !== undefined && content !== post.content) {
+    changes.content = content;
+  }
+
+  // 동일 내용 수정: 바뀐 것이 없으면 DB를 업데이트하지 않는다.
+  // 불필요한 쓰기를 막고, 수정 일시가 이유 없이 바뀌지 않게 한다.
+  if (Object.keys(changes).length === 0) {
+    return toPostResponse(post);
+  }
+
+  try {
+    const updatedPost = await prisma.post.update({
+      where: { id: postId },
+      // updatedAt: 조회수 증가와 구분하기 위해 내용이 바뀔 때만 직접 갱신한다.
+      data: { ...changes, updatedAt: new Date() },
+      select: postSelect,
+    });
+
+    return toPostResponse(updatedPost);
+  } catch (error) {
+    throw toPostNotFound(error);
+  }
 }

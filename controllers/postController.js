@@ -31,3 +31,14 @@ export async function createPost(req, res) {
 
   return createdResponse(res, result, "게시글 등록에 성공했습니다.");
 }
+
+// 4. 게시글 수정
+// PATCH /posts/:postId
+export async function updatePost(req, res) {
+  const { postId } = req.validated.params;
+  const data = req.validated.body;
+
+  const result = await postService.updatePost(postId, data);
+
+  return successResponse(res, result, "게시글 수정에 성공했습니다.");
+}

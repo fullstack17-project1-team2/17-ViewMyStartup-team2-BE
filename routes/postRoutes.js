@@ -5,11 +5,13 @@ import validate from "../middlewares/validate.js";
 import { PostIdParamsStruct } from "../structs/common/idStruct.js";
 import { GetPostListStruct } from "../structs/post/getPostListStruct.js";
 import { CreatePostStruct } from "../structs/post/createPostStruct.js";
+import { UpdatePostStruct } from "../structs/post/updatePostStruct.js";
 
 import {
   getPosts,
   getPostDetail,
   createPost,
+  updatePost,
 } from "../controllers/postController.js";
 
 const router = Router();
@@ -22,5 +24,13 @@ router.post("/", validate(CreatePostStruct, "body"), createPost);
 
 // 3. 게시글 상세 조회
 router.get("/:postId", validate(PostIdParamsStruct, "params"), getPostDetail);
+
+// 4. 게시글 수정
+router.patch(
+  "/:postId",
+  validate(PostIdParamsStruct, "params"),
+  validate(UpdatePostStruct, "body"),
+  updatePost,
+);
 
 export default router;
