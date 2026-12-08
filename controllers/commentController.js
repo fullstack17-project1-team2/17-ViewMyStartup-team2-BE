@@ -23,3 +23,14 @@ export async function createComment(req, res) {
 
   return createdResponse(res, result, "댓글 등록에 성공했습니다.");
 }
+
+// 3. 댓글 수정
+// PATCH /comments/:commentId
+export async function updateComment(req, res) {
+  const { commentId } = req.validated.params;
+  const data = req.validated.body;
+
+  const result = await commentService.updateComment(commentId, data);
+
+  return successResponse(res, result, "댓글 수정에 성공했습니다.");
+}

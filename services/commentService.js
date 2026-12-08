@@ -4,7 +4,10 @@ import { getPagination, getPaginationData } from "../utils/pagination.js";
 import {
   POST_NOT_FOUND_MESSAGE,
   hashPassword,
+  verifyPassword,
 } from "./postService.js";
+
+const COMMENT_NOT_FOUND_MESSAGE = "댓글을 찾을 수 없습니다.";
 
 // select: passwordHash를 뺀 응답용 필드만 가져온다.
 const commentSelect = {
@@ -21,6 +24,27 @@ async function findPost(postId) {
     where: { id: postId },
     select: { id: true },
   });
+}
+
+// 비밀번호 확인에 필요한 해시까지 조회한다.
+async function findCommentWithHash(commentId) {
+  const comment = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { ...commentSelect, passwordHash: true },
+  });
+
+  if (!comment) {
+    throw new NotFoundException(COMMENT_NOT_FOUND_MESSAGE);
+  }
+
+  return comment;
+}
+
+// Prisma P2025: 확인한 직후 다른 요청이 댓글(또는 게시글)을 삭제한 경우다.
+function toCommentNotFound(error) {
+  return error?.code === "P2025"
+    ? new NotFoundException(COMMENT_NOT_FOUND_MESSAGE)
+    : error;
 }
 
 // 1. 댓글 목록 조회
@@ -73,5 +97,30 @@ export async function createComment(postId, data) {
     }
 
     throw error;
+  }
+}
+
+// 3. 댓글 수정
+export async function updateComment(commentId, data) {
+  const { content, password } = data;
+  const { passwordHash, ...comment } = await findCommentWithHash(commentId);
+
+  await verifyPassword(password, passwordHash);
+
+  // 동일 내용 수정: update를 호출하면 @updatedAt이 수정 일시를 바꾸므로 생략한다.
+  if (content === comment.content) {
+    return comment;
+  }
+
+  try {
+    // updatedAt은 Comment 모델의 @updatedAt이 자동으로 갱신한다.
+    // 게시글은 수정하지 않으므로 게시글의 조회수와 수정 일시는 그대로다.
+    return await prisma.comment.update({
+      where: { id: commentId },
+      data: { content },
+      select: commentSelect,
+    });
+  } catch (error) {
+    throw toCommentNotFound(error);
   }
 }
