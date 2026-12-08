@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 
 import prisma from "../config/prisma.js";
+import { getPagination, getPaginationData } from "../utils/pagination.js";
 
 // select: 필요한 필드만 DB에서 가져온다. passwordHash를 처음부터 조회하지 않으면
 // 실수로 응답에 섞여 나갈 일이 없다.
@@ -17,6 +18,9 @@ const postSelect = {
   _count: { select: { comments: true } },
 };
 
+// 목록 응답에는 본문을 포함하지 않는다.
+const { content: _content, ...postListSelect } = postSelect;
+
 // Prisma의 _count를 API 필드명 commentCount로 바꾼다.
 function toPostResponse({ _count, createdAt, updatedAt, ...post }) {
   return { ...post, commentCount: _count.comments, createdAt, updatedAt };
@@ -26,6 +30,59 @@ function toPostResponse({ _count, createdAt, updatedAt, ...post }) {
 // 10은 salt rounds이며 기존 투자 API와 같은 설정이다.
 export function hashPassword(password) {
   return bcrypt.hash(password, 10);
+}
+
+// LIKE 와일드카드 이스케이핑(escaping)
+// Prisma contains는 SQL의 ILIKE 검색이 되는데, ILIKE에서 %는 "아무 글자 여러 개",
+// _는 "아무 글자 하나"를 뜻한다. 앞에 \를 붙여 일반 문자로 검색되게 한다.
+// \ 자체도 대상이며, 한 번의 replace로 처리해야 방금 붙인 \가 다시 바뀌지 않는다.
+function escapeLikePattern(keyword) {
+  return keyword.replace(/[\\%_]/g, "\\$&");
+}
+
+// 1. 게시글 목록 조회
+export async function getPosts(query) {
+  const { page, size, keyword, sortBy, order } = query;
+
+  // skip이 안전한 정수가 아니거나 DB가 받는 범위(2147483647)를 넘으면
+  // 잘못된 값으로 조회하지 않도록 getPagination이 400으로 거절한다.
+  const { skip, take } = getPagination(page, size);
+
+  // 검색어는 양끝 공백만 제거한다. 중간 공백은 검색어의 일부다.
+  const trimmedKeyword = keyword?.trim();
+  const pattern = trimmedKeyword && escapeLikePattern(trimmedKeyword);
+
+  // 목록과 totalCount가 어긋나지 않도록 같은 where 조건을 사용한다.
+  const where = pattern
+    ? {
+        OR: [
+          { title: { contains: pattern, mode: "insensitive" } },
+          { content: { contains: pattern, mode: "insensitive" } },
+        ],
+      }
+    : {};
+
+  // 관계 개수 정렬: 페이지를 자른 뒤 정렬하면 전체 순서가 틀리므로,
+  // 댓글 수 정렬도 DB에서 먼저 하고 그 결과에 skip/take를 적용한다.
+  const primaryOrder =
+    sortBy === "commentCount"
+      ? { comments: { _count: order } }
+      : { [sortBy]: order };
+
+  const [posts, totalCount] = await Promise.all([
+    prisma.post.findMany({
+      where,
+      // 동률 정렬: 값이 같은 글의 순서가 매번 달라지면 페이지 사이에서
+      // 글이 중복되거나 빠질 수 있으므로 id를 두 번째 기준으로 둔다.
+      orderBy: [primaryOrder, { id: "asc" }],
+      skip,
+      take,
+      select: postListSelect,
+    }),
+    prisma.post.count({ where }),
+  ]);
+
+  return getPaginationData(posts.map(toPostResponse), totalCount);
 }
 
 // 3. 게시글 등록
