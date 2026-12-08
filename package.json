@@ -11,6 +11,7 @@
     "db:down": "docker compose down",
     "db:status": "docker compose ps",
     "db:logs": "docker compose logs -f postgres",
+    "db:board:setup": "node scripts/setup-board-db.mjs",
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull",
     "prisma:validate": "prisma validate",
