@@ -7,6 +7,7 @@ import { GetPostListStruct } from "../structs/post/getPostListStruct.js";
 import { CreatePostStruct } from "../structs/post/createPostStruct.js";
 import { UpdatePostStruct } from "../structs/post/updatePostStruct.js";
 import { DeletePostStruct } from "../structs/post/deletePostStruct.js";
+import { CreateCommentStruct } from "../structs/comment/createCommentStruct.js";
 
 import {
   getPosts,
@@ -15,6 +16,9 @@ import {
   updatePost,
   deletePost,
 } from "../controllers/postController.js";
+import {
+  createComment,
+} from "../controllers/commentController.js";
 
 const router = Router();
 
@@ -41,6 +45,14 @@ router.delete(
   validate(PostIdParamsStruct, "params"),
   validate(DeletePostStruct, "body"),
   deletePost,
+);
+
+// 7. 댓글 등록
+router.post(
+  "/:postId/comments",
+  validate(PostIdParamsStruct, "params"),
+  validate(CreateCommentStruct, "body"),
+  createComment,
 );
 
 export default router;
