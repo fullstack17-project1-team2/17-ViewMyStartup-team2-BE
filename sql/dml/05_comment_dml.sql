@@ -60,7 +60,4 @@ SELECT p.id,
 FROM board_seed_plan s JOIN posts p ON p.title = s.title AND p.author_name = s.author_name
 CROSS JOIN LATERAL generate_series(1, s.comment_count) AS g(n);
 
-UPDATE posts p SET comment_count = (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id)
-FROM board_seed_plan s WHERE p.title = s.title AND p.author_name = s.author_name;
-
 COMMIT;

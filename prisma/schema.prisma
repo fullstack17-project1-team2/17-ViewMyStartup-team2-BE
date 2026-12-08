@@ -105,13 +105,12 @@ model Post {
   // 게시글 비밀번호 해시
   passwordHash String @map("password_hash")
 
-  // 조회수 및 댓글 수
-  viewCount    Int @default(0) @map("view_count")
-  commentCount Int @default(0) @map("comment_count")
+  // 조회수
+  viewCount Int @default(0) @map("view_count")
 
   // 생성 및 수정 일시
   // updatedAt은 제목 및 본문 수정 시에만 코드에서 직접 갱신 (@updatedAt 미사용)
-  // 조회수 증가 및 댓글 수 변경 시에는 갱신하지 않음
+  // 조회수 증가 시에는 갱신하지 않음
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 

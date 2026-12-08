@@ -265,6 +265,26 @@ npm.cmd run db:board:setup
 - 게시글 21개, 댓글 74개 (게시글별 댓글 0~6개)
 - 테스트 비밀번호: `test1234`
 
+#### 댓글 수
+
+댓글 수는 DB 컬럼에 저장하지 않고 게시글을 조회할 때 Prisma `_count`(`_count: { select: { comments: true } }`)로 계산합니다. API 응답 필드명은 `commentCount`를 유지합니다.
+
+#### 이전 게시판 구조를 적용한 DB
+
+`posts.comment_count` 컬럼이 있는 DB만 해당합니다. 새 볼륨이나 게시판 테이블이 없는 DB는 별도 작업이 없습니다.
+
+1. 최신 코드를 반영합니다.
+2. DataGrip에서 로컬 DB에 접속해 다음 SQL을 한 번 실행합니다.
+
+   ```sql
+   ALTER TABLE public.posts DROP COLUMN comment_count;
+   ```
+
+3. `npm run db:board:setup`을 실행합니다.
+4. 백엔드 서버를 재시작합니다.
+
+게시글과 댓글은 유지되고 `comment_count` 값만 삭제되며, 해당 컬럼의 CHECK 제약조건도 함께 삭제됩니다. 2번을 실행하지 않고 3번을 실행하면 "구조가 DDL과 다릅니다"로 중단되고 데이터는 변경되지 않습니다.
+
 #### 주의사항
 
 - 기존 Docker 볼륨을 삭제할 필요가 없으며, 기존 기업·투자 데이터는 유지됩니다. **`docker compose down -v`는 실행하지 않습니다.**

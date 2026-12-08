@@ -31,7 +31,6 @@ const EXPECTED_TABLES = {
       ["author_name", "character varying(100)", true, "", null],
       ["password_hash", "text", true, "", null],
       ["view_count", "integer", true, "", "0"],
-      ["comment_count", "integer", true, "", "0"],
       ["created_at", "timestamp with time zone", true, "", "now()"],
       ["updated_at", "timestamp with time zone", true, "", "now()"],
     ],
@@ -43,7 +42,6 @@ const EXPECTED_TABLES = {
       "c ck_posts_author_name",
       "c ck_posts_password_hash",
       "c ck_posts_view_count",
-      "c ck_posts_comment_count",
     ],
   },
   comments: {

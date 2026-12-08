@@ -17,9 +17,8 @@ CREATE TABLE posts (
     -- 3. 게시글 비밀번호 해시
     password_hash TEXT NOT NULL,
 
-    -- 4. 조회수 및 댓글 수
+    -- 4. 조회수
     view_count INTEGER NOT NULL DEFAULT 0,
-    comment_count INTEGER NOT NULL DEFAULT 0,
 
     -- 5. 생성 및 수정 일시
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -50,10 +49,7 @@ CREATE TABLE posts (
     CONSTRAINT ck_posts_password_hash
         CHECK (TRIM(password_hash) <> ''),
 
-    -- 10. 조회수 및 댓글 수 검증
+    -- 10. 조회수 검증
     CONSTRAINT ck_posts_view_count
-        CHECK (view_count >= 0),
-
-    CONSTRAINT ck_posts_comment_count
-        CHECK (comment_count >= 0)
+        CHECK (view_count >= 0)
 );
