@@ -87,3 +87,67 @@ model Investment {
   // 실제 PostgreSQL 테이블명
   @@map("investments")
 }
+
+// ==========================================
+// 3. 게시글 (Post)
+// CHECK 제약조건은 PostgreSQL DDL에서 관리
+// ==========================================
+
+model Post {
+  // 게시글 고유 식별자
+  id Int @id(map: "pk_posts") @default(autoincrement())
+
+  // 게시글 기본 정보
+  title      String @db.VarChar(50)
+  content    String
+  authorName String @map("author_name") @db.VarChar(100)
+
+  // 게시글 비밀번호 해시
+  passwordHash String @map("password_hash")
+
+  // 조회수 및 댓글 수
+  viewCount    Int @default(0) @map("view_count")
+  commentCount Int @default(0) @map("comment_count")
+
+  // 생성 및 수정 일시
+  // updatedAt은 제목 및 본문 수정 시에만 코드에서 직접 갱신 (@updatedAt 미사용)
+  // 조회수 증가 및 댓글 수 변경 시에는 갱신하지 않음
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  // 댓글과의 관계
+  comments Comment[]
+
+  // 실제 PostgreSQL 테이블명
+  @@map("posts")
+}
+
+// ==========================================
+// 4. 댓글 (Comment)
+// CHECK 제약조건은 PostgreSQL DDL에서 관리
+// ==========================================
+
+model Comment {
+  // 댓글 고유 식별자
+  id Int @id(map: "pk_comments") @default(autoincrement())
+
+  // 댓글 대상 게시글
+  postId Int @map("post_id")
+
+  // 댓글 기본 정보
+  content    String
+  authorName String @map("author_name") @db.VarChar(100)
+
+  // 댓글 비밀번호 해시
+  passwordHash String @map("password_hash")
+
+  // 생성 및 수정 일시
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  // 게시글과의 관계
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "fk_comments_post_id")
+
+  // 실제 PostgreSQL 테이블명
+  @@map("comments")
+}

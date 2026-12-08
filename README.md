@@ -70,10 +70,16 @@ vms-backend/
 ├── sql/
 │   ├── ddl/
 │   │   ├── 01_company_ddl.sql
-│   │   └── 02_investment_ddl.sql
+│   │   ├── 02_investment_ddl.sql
+│   │   ├── 03_post_ddl.sql
+│   │   └── 04_comment_ddl.sql
 │   └── dml/
 │       ├── 01_company_dml.sql
-│       └── 02_investment_dml.sql
+│       ├── 02_investment_dml.sql
+│       ├── 04_post_dml.sql
+│       └── 05_comment_dml.sql
+├── scripts/
+│   └── setup-board-db.mjs         # 게시판 DB 동기화 및 Prisma Client 생성
 ├── public/images/companies/       # 초기 기업 로고 20개
 ├── prisma7.config.ts
 ├── docker-compose.yml
@@ -200,6 +206,10 @@ erDiagram
 | 3 | sql/dml/01_company_dml.sql | 초기 기업 20개 삽입 |
 | 4 | sql/dml/03_figma_example_companies_dml.sql | Figma 화면 예시 기업 13개 추가 |
 | 5 | sql/dml/02_investment_dml.sql | 개발용 모의 투자 50개 삽입 |
+| 6 | sql/ddl/03_post_ddl.sql | 게시글 테이블 생성 |
+| 7 | sql/ddl/04_comment_ddl.sql | 댓글 테이블 생성 |
+| 8 | sql/dml/04_post_dml.sql | 게시글 시드 데이터 삽입 |
+| 9 | sql/dml/05_comment_dml.sql | 댓글 시드 데이터 삽입 |
 
 Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합니다. 초기 개발 데이터 기준 기업 33개(기존 20개와 Figma 예시 13개), 투자 50개, 투자 기업 16개, 모의 투자 총액 175,000,000,000원입니다. Figma 예시 기업의 지표는 개발용 임시 값이며 로고는 등록되어 있지 않습니다. 기존 데이터는 `vms_postgres_v2_data`라는 Compose 볼륨에 유지됩니다(실제 이름에는 프로젝트 접두사가 붙을 수 있습니다).
 
@@ -217,6 +227,53 @@ Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합�
 4. 기존 모델명, `@map`, `@@map`, `@updatedAt` 등 애플리케이션 규칙이 유지되는지 검토합니다.
 5. `npm run prisma:format`, `npm run prisma:validate`, `npm run prisma:generate`를 실행합니다.
 6. SQL과 Schema 변경을 함께 공유하고 관련 API를 검증합니다.
+
+### 4-4. 자유게시판 DB 동기화
+
+#### 기존 DB를 사용하는 팀원
+
+최신 develop을 반영한 뒤 저장소 루트에서 실행합니다. **PostgreSQL 컨테이너가 실행 중이어야 합니다**(`npm run db:status`, 중지 상태라면 `npm run db:up`).
+
+macOS 및 일반 터미널:
+
+```bash
+npm run db:board:setup
+```
+
+Windows PowerShell에서 npm 실행 정책 오류가 발생하는 경우:
+
+```powershell
+npm.cmd run db:board:setup
+```
+
+완료 후 백엔드 서버를 재시작합니다. 이 명령은 게시판 테이블과 시드를 필요한 경우에만 적용하고 `prisma:validate`, `prisma:generate`를 실행합니다.
+
+| DB 상태 | 처리 |
+| --- | --- |
+| 게시판 테이블 없음 | DDL 및 시드 적용 |
+| 게시판 테이블이 있고 비어 있음 | 시드 적용 (게시글과 댓글을 모두 삭제한 경우도 해당) |
+| 게시글과 댓글이 있음 | SQL 생략 |
+| 게시글만 있고 댓글 0개 | 경고 후 SQL 생략 |
+| 기업·투자 테이블 없음, 게시판 테이블이 하나만 있음, 구조가 다름 | 변경 없이 중단 |
+
+#### 신규 개발 환경
+
+새 Docker 볼륨을 사용하면 초기화 과정(4-2)에서 게시판 DDL/DML까지 자동 적용됩니다. 이후 동기화 명령을 실행해도 시드는 중복 생성되지 않습니다.
+
+#### 시드 데이터 (개발용 테스트 데이터)
+
+- 게시글 21개, 댓글 74개 (게시글별 댓글 0~6개)
+- 테스트 비밀번호: `test1234`
+
+#### 주의사항
+
+- 기존 Docker 볼륨을 삭제할 필요가 없으며, 기존 기업·투자 데이터는 유지됩니다. **`docker compose down -v`는 실행하지 않습니다.**
+- 컨테이너를 재시작해도 기존 볼륨에는 신규 초기화 SQL이 적용되지 않습니다.
+- `prisma:pull`은 필요하지 않으며 Prisma Migration 및 db push는 사용하지 않습니다.
+- 동기화 명령을 여러 세션에서 동시에 실행하지 않습니다.
+- SQL 일부만 적용된 경우 임의로 재실행하지 말고 오류 내용을 먼저 확인합니다.
+- "게시글만 있고 댓글 0개" 경고는 직접 작성한 글만 있거나 댓글을 삭제한 정상 상태일 수 있습니다. 댓글 시드가 적용되지 않은 부분 적용 상태로 확인된 경우에만 `sql/dml/05_comment_dml.sql`을 한 번 실행합니다.
+- 로컬 Docker DB 전용입니다. 원격 DB 및 배포 DB에는 사용하지 않습니다.
 
 ## 5. API 구현 기준
 
@@ -335,6 +392,7 @@ Service의 501 예외는 실제 기능 구현 시 교체합니다. 기존 Contro
 | npm run db:down | 컨테이너 종료(볼륨 유지) |
 | npm run db:status | 컨테이너 상태 |
 | npm run db:logs | PostgreSQL 로그 |
+| npm run db:board:setup | 게시판 DB 동기화 및 Client 생성 |
 | npm run prisma:generate | Client 생성 |
 | npm run prisma:pull | DB 구조 introspection |
 | npm run prisma:validate | Schema 검사 |
