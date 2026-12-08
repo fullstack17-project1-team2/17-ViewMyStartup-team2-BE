@@ -186,3 +186,28 @@ export async function updatePost(postId, data) {
     throw toPostNotFound(error);
   }
 }
+
+// 5. 게시글 삭제
+export async function deletePost(postId, password) {
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { passwordHash: true },
+  });
+
+  if (!post) {
+    throw new NotFoundException(POST_NOT_FOUND_MESSAGE);
+  }
+
+  await verifyPassword(password, post.passwordHash);
+
+  try {
+    // CASCADE: 댓글 FK에 ON DELETE CASCADE가 있어 게시글만 지우면
+    // DB가 연결된 댓글을 함께 지운다. 댓글을 하나씩 삭제할 필요가 없다.
+    await prisma.post.delete({
+      where: { id: postId },
+      select: { id: true },
+    });
+  } catch (error) {
+    throw toPostNotFound(error);
+  }
+}

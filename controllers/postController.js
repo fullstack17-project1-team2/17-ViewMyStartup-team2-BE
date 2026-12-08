@@ -42,3 +42,14 @@ export async function updatePost(req, res) {
 
   return successResponse(res, result, "게시글 수정에 성공했습니다.");
 }
+
+// 5. 게시글 삭제
+// DELETE /posts/:postId
+export async function deletePost(req, res) {
+  const { postId } = req.validated.params;
+  const { password } = req.validated.body;
+
+  await postService.deletePost(postId, password);
+
+  return successResponse(res, null, "게시글 삭제에 성공했습니다.");
+}

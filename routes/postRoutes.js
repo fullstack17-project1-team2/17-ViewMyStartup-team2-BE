@@ -6,12 +6,14 @@ import { PostIdParamsStruct } from "../structs/common/idStruct.js";
 import { GetPostListStruct } from "../structs/post/getPostListStruct.js";
 import { CreatePostStruct } from "../structs/post/createPostStruct.js";
 import { UpdatePostStruct } from "../structs/post/updatePostStruct.js";
+import { DeletePostStruct } from "../structs/post/deletePostStruct.js";
 
 import {
   getPosts,
   getPostDetail,
   createPost,
   updatePost,
+  deletePost,
 } from "../controllers/postController.js";
 
 const router = Router();
@@ -31,6 +33,14 @@ router.patch(
   validate(PostIdParamsStruct, "params"),
   validate(UpdatePostStruct, "body"),
   updatePost,
+);
+
+// 5. 게시글 삭제
+router.delete(
+  "/:postId",
+  validate(PostIdParamsStruct, "params"),
+  validate(DeletePostStruct, "body"),
+  deletePost,
 );
 
 export default router;
