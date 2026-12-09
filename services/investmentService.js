@@ -2,6 +2,59 @@ import prisma from "../config/prisma.js";
 import bcrypt from "bcrypt";
 import NotFoundException from "../exceptions/NotFoundException.js";
 // import NotImplementedException from "../exceptions/NotImplementedException.js";
+import ForbiddenException from "../exceptions/ForbiddenException.js";
+import { getPagination, getPaginationData } from "../utils/pagination.js";
+
+const investmentPublicSelect = {
+  id: true,
+  companyId: true,
+  investorName: true,
+  amount: true,
+  comment: true,
+  createdAt: true,
+  updatedAt: true,
+};
+
+// 1. 기업별 모의 투자 내역 조회
+export async function getCompanyInvestments(companyId, query = {}) {
+  const { page = 1, size = 5 } = query;
+  const { skip, take } = getPagination(page, size);
+
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { id: true },
+  });
+
+  if (!company) {
+    throw new NotFoundException("기업을 찾을 수 없습니다.");
+  }
+
+  const where = { companyId };
+
+  const [list, totalCount, totalAmount] = await Promise.all([
+    prisma.investment.findMany({
+      where,
+      select: investmentPublicSelect,
+      orderBy: [{ amount: "desc" }, { id: "asc" }],
+      skip,
+      take,
+    }),
+
+    prisma.investment.count({ where }),
+
+    prisma.investment.aggregate({
+      where,
+      _sum: {
+        amount: true,
+      },
+    }),
+  ]);
+
+  return {
+    ...getPaginationData(list, totalCount),
+    totalVirtualInvestment: (totalAmount._sum.amount ?? 0n).toString(),
+  };
+}
 
 // 2. 모의 투자 등록
 export async function createInvestment(companyId, data) {
@@ -40,22 +93,63 @@ export async function createInvestment(companyId, data) {
   }
 }
 
-/*
-// 1. 기업별 모의 투자 내역 조회
-export async function getCompanyInvestments(companyId, query) {
-  throw new NotImplementedException();
-}
-
 // 3. 모의 투자 코멘트 수정
 export async function updateInvestment(investmentId, data) {
-  throw new NotImplementedException();
+  const { comment, password } = data;
+
+  const investment = await prisma.investment.findUnique({
+    where: { id: investmentId },
+    select: {
+      id: true,
+      passwordHash: true,
+    },
+  });
+
+  if (!investment) {
+    throw new NotFoundException("투자 내역을 찾을 수 없습니다.");
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    password,
+    investment.passwordHash,
+  );
+  if (!isPasswordValid) {
+    throw new ForbiddenException("비밀번호가 일치하지 않습니다.");
+  }
+
+  return prisma.investment.update({
+    where: { id: investmentId },
+    data: { comment },
+    select: investmentPublicSelect,
+  });
 }
 
 // 4. 모의 투자 기록 삭제
 export async function deleteInvestment(investmentId, password) {
-  throw new NotImplementedException();
+  const investment = await prisma.investment.findUnique({
+    where: { id: investmentId },
+    select: {
+      id: true,
+      passwordHash: true,
+    },
+  });
+
+  if (!investment) {
+    throw new NotFoundException("투자 내역을 찾을 수 없습니다.");
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+    password,
+    investment.passwordHash,
+  );
+  if (!isPasswordValid) {
+    throw new ForbiddenException("비밀번호가 일치하지 않습니다.");
+  }
+
+  await prisma.investment.delete({
+    where: { id: investmentId },
+  });
 }
-*/
 
 // 5. 전체 기업 투자 현황 조회
 export async function getInvestmentStatus(query) {
