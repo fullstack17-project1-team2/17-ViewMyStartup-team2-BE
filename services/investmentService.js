@@ -139,7 +139,6 @@ export async function deleteInvestment(investmentId, password) {
     where: { id: investmentId },
   });
 }
-*/
 
 /*
 // 5. 전체 기업 투자 현황 조회
@@ -202,4 +201,4 @@ export async function getInvestmentStatus(query) {
     list: paginatedCompanies,
     totalCount: rankedCompanies.length,
   };
-}
+} */
