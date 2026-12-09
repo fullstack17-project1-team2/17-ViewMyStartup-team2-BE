@@ -34,6 +34,14 @@ const options = {
       {
         "name": "News",
         "description": "최신 스타트업 뉴스"
+      },
+      {
+        "name": "Post",
+        "description": "자유게시판 게시글"
+      },
+      {
+        "name": "Comment",
+        "description": "자유게시판 댓글"
       }
     ],
     components: {
@@ -462,15 +470,18 @@ const options = {
             },
             "link": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "nullable": true
             },
             "originalLink": {
               "type": "string",
-              "format": "uri"
+              "format": "uri",
+              "nullable": true
             },
             "publishedAt": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "nullable": true
             }
           },
           "required": [
@@ -729,18 +740,163 @@ const options = {
           "properties": {
             "list": {
               "type": "array",
-              "maxItems": 4,
+              "maxItems": 3,
               "items": {
                 "$ref": "#/components/schemas/NewsItem"
               }
+            },
+            "isMock": {
+              "type": "boolean",
+              "description": "예시 뉴스 데이터 여부"
             }
           },
           "required": [
-            "list"
+            "list",
+            "isMock"
           ]
         },
         "DeleteData": {
           "nullable": true
+        },
+        "PostListItem": {
+          "type": "object",
+          "required": ["id", "title", "authorName", "viewCount", "commentCount", "createdAt", "updatedAt"],
+          "properties": {
+            "id": { "type": "integer", "minimum": 1 },
+            "title": { "type": "string" },
+            "authorName": { "type": "string" },
+            "viewCount": { "type": "integer", "minimum": 0 },
+            "commentCount": { "type": "integer", "minimum": 0, "description": "실제 댓글 수" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "Post": {
+          "allOf": [
+            { "$ref": "#/components/schemas/PostListItem" },
+            {
+              "type": "object",
+              "required": ["content"],
+              "properties": { "content": { "type": "string" } }
+            }
+          ]
+        },
+        "Comment": {
+          "type": "object",
+          "required": ["id", "postId", "content", "authorName", "createdAt", "updatedAt"],
+          "properties": {
+            "id": { "type": "integer", "minimum": 1 },
+            "postId": { "type": "integer", "minimum": 1 },
+            "content": { "type": "string" },
+            "authorName": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "PostCreateRequest": {
+          "type": "object",
+          "required": ["title", "content", "authorName", "password", "passwordConfirm"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "description": "양끝 공백 제거 후 1~50자, NUL 문자 불가", "example": "스타트업 이야기" },
+            "content": { "type": "string", "description": "양끝 공백 제거 후 1~5,000자, NUL 문자 불가", "example": "자유롭게 의견을 나눠요." },
+            "authorName": { "type": "string", "description": "양끝 공백 제거 후 1~100자, NUL 문자 불가", "example": "Dana" },
+            "password": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "description": "4~20자, 공백 문자(\\s, U+0085)와 NUL 문자 불가",
+              "example": "1234"
+            },
+            "passwordConfirm": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "description": "password와 정확히 일치해야 합니다.",
+              "example": "1234"
+            }
+          }
+        },
+        "PostUpdateRequest": {
+          "type": "object",
+          "description": "title, content 중 최소 하나가 필요합니다.",
+          "required": ["password"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "description": "양끝 공백 제거 후 1~50자, NUL 문자 불가", "example": "수정된 제목" },
+            "content": { "type": "string", "description": "양끝 공백 제거 후 1~5,000자, NUL 문자 불가" },
+            "password": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "example": "1234"
+            }
+          }
+        },
+        "CommentCreateRequest": {
+          "type": "object",
+          "required": ["content", "authorName", "password", "passwordConfirm"],
+          "additionalProperties": false,
+          "properties": {
+            "content": { "type": "string", "description": "양끝 공백 제거 후 1~500자, NUL 문자 불가", "example": "좋은 글 감사합니다." },
+            "authorName": { "type": "string", "description": "양끝 공백 제거 후 1~100자, NUL 문자 불가", "example": "Kim" },
+            "password": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "description": "4~20자, 공백 문자(\\s, U+0085)와 NUL 문자 불가",
+              "example": "1234"
+            },
+            "passwordConfirm": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "description": "password와 정확히 일치해야 합니다.",
+              "example": "1234"
+            }
+          }
+        },
+        "CommentUpdateRequest": {
+          "type": "object",
+          "required": ["content", "password"],
+          "additionalProperties": false,
+          "properties": {
+            "content": { "type": "string", "description": "양끝 공백 제거 후 1~500자, NUL 문자 불가", "example": "수정된 댓글" },
+            "password": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "example": "1234"
+            }
+          }
+        },
+        "BoardPasswordRequest": {
+          "type": "object",
+          "required": ["password"],
+          "additionalProperties": false,
+          "properties": {
+            "password": {
+              "type": "string",
+              "format": "password",
+              "minLength": 4,
+              "maxLength": 20,
+              "pattern": "^[^\\s\\u0085\\u0000]*$",
+              "example": "1234"
+            }
+          }
         }
       },
       "responses": {
@@ -858,6 +1014,73 @@ const options = {
                 "message": "뉴스 API 응답 시간이 초과되었습니다.",
                 "error": {
                   "code": "NEWS_TIMEOUT"
+                }
+              }
+            }
+          }
+        },
+        "BoardValidationError": {
+          "description": "요청 데이터 검증 실패. 발생 조건에 따라 메시지가 다르며 error.code는 모두 VALIDATION_ERROR입니다.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "examples": {
+                "validation": {
+                  "summary": "일반 입력값 검증 실패",
+                  "description": "경로, 쿼리, 요청 본문의 값이 검증 규칙에 맞지 않는 경우입니다.",
+                  "value": {
+                    "success": false,
+                    "message": "요청 데이터가 올바르지 않습니다.",
+                    "error": { "code": "VALIDATION_ERROR" }
+                  }
+                },
+                "paginationRange": {
+                  "summary": "페이지 조회 범위 초과 (목록 조회)",
+                  "description": "목록 조회에서 (page - 1) * size 값이 2147483647을 넘는 경우입니다.",
+                  "value": {
+                    "success": false,
+                    "message": "페이지 조회 범위를 초과했습니다.",
+                    "error": { "code": "VALIDATION_ERROR" }
+                  }
+                },
+                "invalidJson": {
+                  "summary": "잘못된 JSON 형식 (요청 본문)",
+                  "description": "요청 본문을 JSON으로 해석할 수 없는 경우입니다.",
+                  "value": {
+                    "success": false,
+                    "message": "올바르지 않은 JSON 형식입니다.",
+                    "error": { "code": "VALIDATION_ERROR" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "BoardNotFound": {
+          "description": "대상 게시글 또는 댓글이 없습니다.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "examples": {
+                "post": {
+                  "summary": "게시글 없음",
+                  "value": {
+                    "success": false,
+                    "message": "게시글을 찾을 수 없습니다.",
+                    "error": { "code": "NOT_FOUND" }
+                  }
+                },
+                "comment": {
+                  "summary": "댓글 없음",
+                  "value": {
+                    "success": false,
+                    "message": "댓글을 찾을 수 없습니다.",
+                    "error": { "code": "NOT_FOUND" }
+                  }
                 }
               }
             }

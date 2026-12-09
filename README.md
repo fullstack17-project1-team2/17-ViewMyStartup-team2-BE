@@ -2,7 +2,7 @@
 
 스타트업의 기업 정보를 조회하고, 주요 지표를 비교하며, 모의 투자를 체험하는 웹 서비스입니다. 최신 스타트업 뉴스도 제공합니다.
 
-> 현재 상태: 팀 개발을 위한 공통 환경 및 API 스캐폴드 구축 완료. 실제 Service 로직, 뉴스 외부 API 연동, Swagger 및 Postman Collection은 구현 예정입니다.
+> 현재 상태: 팀 개발을 위한 공통 환경 및 API 스캐폴드 구축 완료. 실제 Service 로직, 뉴스 외부 API 연동 및 Postman Collection은 구현 예정입니다.
 
 ## 1. 기술 스택
 
@@ -297,7 +297,9 @@ npm.cmd run db:board:setup
 
 ## 5. API 구현 기준
 
-기준 문서: **★VMS_API_1.2.1_Revised.pdf (2026-12-01, 18페이지)**. 팀 공유 문서를 참조합니다. 저장소 내 문서 경로와 Swagger `/api-docs`는 아직 확정·구축되지 않았습니다.
+기준 문서: **★VMS_API_1.2.1_Revised.pdf (2026-12-01, 18페이지)**. 팀 공유 문서를 참조합니다. 저장소 내 문서 경로는 아직 확정되지 않았습니다. Swagger UI는 서버 실행 후 `/api-docs/`에서, OpenAPI JSON은 `/openapi.json`에서 확인합니다.
+
+자유게시판·댓글 API(`/posts`, `/comments`)의 상세 요청·응답 및 검증 정책은 **자유게시판 API 명세서 v1.7**(독립 설계본, 팀 최종 승인 전)과 Swagger를 참조합니다.
 
 Base URL: `http://localhost:3000` (별도 `/api` 접두사 없음). 로그인/JWT를 사용하지 않습니다.
 
@@ -314,8 +316,19 @@ Base URL: `http://localhost:3000` (별도 `/api` 접두사 없음). 로그인/JW
 | PATCH | `/investments/:investmentId` | 투자 코멘트 수정 | 200 |
 | DELETE | `/investments/:investmentId` | 투자 삭제 | 200 |
 | GET | `/news` | 최신 스타트업 뉴스 | 200 |
+| GET | `/posts` | 게시글 목록 | 200 |
+| GET | `/posts/:postId` | 게시글 상세 | 200 |
+| POST | `/posts` | 게시글 등록 | 201 |
+| PATCH | `/posts/:postId` | 게시글 수정 | 200 |
+| DELETE | `/posts/:postId` | 게시글 삭제 | 200 |
+| GET | `/posts/:postId/comments` | 댓글 목록 | 200 |
+| POST | `/posts/:postId/comments` | 댓글 등록 | 201 |
+| PATCH | `/comments/:commentId` | 댓글 수정 | 200 |
+| DELETE | `/comments/:commentId` | 댓글 삭제 | 200 |
 
 위 상태는 구현 완료 후의 목표입니다. 현재 정상 요청은 Service의 `NotImplementedException`에 의해 501을 반환합니다. 정적 경로 `/companies/comparison-status`는 동적 `/:id`보다 먼저 등록합니다.
+
+자유게시판·댓글 API 9개는 구현되어 있으며, 위 501 설명의 대상이 아닙니다.
 
 ### 5-1. 공통 요청·응답
 
