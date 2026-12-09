@@ -22,3 +22,13 @@ export const CompanyIdParamsStruct = object({
 export const InvestmentIdParamsStruct = object({
   investmentId: PathIdStruct,
 });
+
+// 6. 게시글 ID 검증
+export const PostIdParamsStruct = object({
+  postId: PathIdStruct,
+});
+
+// 7. 댓글 ID 검증
+export const CommentIdParamsStruct = object({
+  commentId: PathIdStruct,
+});
