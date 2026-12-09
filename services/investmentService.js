@@ -31,18 +31,29 @@ export async function getCompanyInvestments(companyId, query = {}) {
 
   const where = { companyId };
 
-  const [list, totalCount] = await Promise.all([
+  const [list, totalCount, totalAmount] = await Promise.all([
     prisma.investment.findMany({
       where,
       select: investmentPublicSelect,
-      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      orderBy: [{ amount: "desc" }, { id: "asc" }],
       skip,
       take,
     }),
+
     prisma.investment.count({ where }),
+
+    prisma.investment.aggregate({
+      where,
+      _sum: {
+        amount: true,
+      },
+    }),
   ]);
 
-  return getPaginationData(list, totalCount);
+  return {
+    ...getPaginationData(list, totalCount),
+    totalVirtualInvestment: (totalAmount._sum.amount ?? 0n).toString(),
+  };
 }
 
 // 2. 모의 투자 등록
@@ -140,7 +151,6 @@ export async function deleteInvestment(investmentId, password) {
   });
 }
 
-/*
 // 5. 전체 기업 투자 현황 조회
 export async function getInvestmentStatus(query) {
   const { page, size, sortBy, order } = query;
@@ -201,4 +211,4 @@ export async function getInvestmentStatus(query) {
     list: paginatedCompanies,
     totalCount: rankedCompanies.length,
   };
-} */
+}
