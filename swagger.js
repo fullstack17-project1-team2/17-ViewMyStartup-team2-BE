@@ -9,7 +9,7 @@ const options = {
     openapi: "3.0.3",
     info: {
       "title": "ViewMyStartup API",
-      "version": "1.2.1",
+      "version": "1.3.1",
       "description": "ViewMyStartup 백엔드 API 명세입니다. 투자 비밀번호는 요청 본문으로 전달하며 HTTPS 환경에서만 사용하세요. 뉴스 API는 네이버 API HUB 연동 규격을 설명합니다."
     },
     servers: [
@@ -42,10 +42,102 @@ const options = {
       {
         "name": "Comment",
         "description": "자유게시판 댓글"
+      },
+      {
+        "name": "Home",
+        "description": "랜딩페이지 통계 및 주요 스타트업"
       }
     ],
     components: {
       "schemas": {
+        "HomeStatistics": {
+          "type": "object",
+          "required": [
+            "companyCount",
+            "totalVirtualInvestment",
+            "totalComparisonCount"
+          ],
+          "properties": {
+            "companyCount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "전체 등록 스타트업 수",
+              "example": 33
+            },
+            "totalVirtualInvestment": {
+              "type": "string",
+              "description": "전체 모의 투자 금액 합계(원). 투자 내역이 없는 경우 \"0\" 반환",
+              "example": "175000000000"
+            },
+            "totalComparisonCount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "모든 기업의 myCompareCount 합계",
+              "example": 1
+            }
+          }
+        },
+        "HomeTopStartup": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "category",
+            "logoUrl",
+            "funding",
+            "rank"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "기업 ID"
+            },
+            "name": {
+              "type": "string",
+              "description": "기업명"
+            },
+            "category": {
+              "type": "string",
+              "description": "기업 카테고리"
+            },
+            "logoUrl": {
+              "type": "string",
+              "nullable": true,
+              "description": "기업 로고 이미지 경로"
+            },
+            "funding": {
+              "type": "string",
+              "description": "실제 투자 유치 금액(원)",
+              "example": "25000000000"
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "실제 투자 유치 금액 기준 순위. 동일 금액은 공동 순위 처리"
+            }
+          }
+        },
+        "HomeSummaryData": {
+          "type": "object",
+          "required": [
+            "statistics",
+            "topStartups"
+          ],
+          "properties": {
+            "statistics": {
+              "$ref": "#/components/schemas/HomeStatistics"
+            },
+            "topStartups": {
+              "type": "array",
+              "maxItems": 3,
+              "description": "실제 투자 유치 금액 내림차순으로 최대 3개 기업 조회. 동일 금액은 id 오름차순 정렬",
+              "items": {
+                "$ref": "#/components/schemas/HomeTopStartup"
+              }
+            }
+          }
+        },
         "Error": {
           "type": "object",
           "required": [
