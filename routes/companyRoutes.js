@@ -1,37 +1,26 @@
 import { Router } from "express";
-
 import validate from "../middlewares/validate.js";
-
 import {
   IdParamsStruct,
   CompanyIdParamsStruct,
 } from "../structs/common/idStruct.js";
-
 import { PaginationStruct } from "../structs/common/paginationStruct.js";
-
 import { GetCompanyListStruct } from "../structs/company/getCompanyListStruct.js";
-
 import { GetCompanyRankingsStruct } from "../structs/company/getCompanyRankingsStruct.js";
-
 import { GetComparisonStatusStruct } from "../structs/company/getComparisonStatusStruct.js";
-
 import {
   getCompanies,
   getCompanyDetail,
   getCompanyRankings,
   getComparisonStatus,
 } from "../controllers/companyController.js";
-
 import {
   getCompanyInvestments,
   createInvestment,
 } from "../controllers/investmentController.js";
-
 import { CreateInvestmentStruct } from "../structs/investment/createInvestmentStruct.js";
 
 const router = Router();
-
-
 
 /**
  * @openapi
@@ -343,9 +332,13 @@ router.get(
  *                         $ref: "#/components/schemas/InvestmentRecord"
  *                     totalCount:
  *                       type: integer
+ *                     totalVirtualInvestment:
+ *                       type: string
+ *                       description: 해당 기업의 전체 모의 투자 금액(원)
  *                   required:
  *                     - list
  *                     - totalCount
+ *                     - totalVirtualInvestment
  *               required:
  *                 - success
  *                 - message
@@ -363,6 +356,7 @@ router.get(
  *                     createdAt: 2026-11-30T00:00:00Z
  *                     updatedAt: 2026-11-30T00:00:00Z
  *                 totalCount: 1
+ *                 totalVirtualInvestment: "1000000"
  *       "400":
  *         $ref: "#/components/responses/400"
  *       "404":

@@ -109,8 +109,17 @@ export async function getCompanies(query) {
 }
 
 // 기업 상세 정보 조회
-export async function getCompanyDetail() {
-  throw new NotImplementedException();
+export async function getCompanyDetail(id) {
+  const company = await prisma.company.findUnique({
+    where: { id },
+    select: companyListSelect,
+  });
+
+  if (!company) {
+    throw new NotFoundException("기업을 찾을 수 없습니다.");
+  }
+
+  return company;
 }
 
 // 나의 기업 비교 결과 - 기업 순위 확인하기

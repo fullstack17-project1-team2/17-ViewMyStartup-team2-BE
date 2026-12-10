@@ -20,6 +20,8 @@ import companyRoutes from "./routes/companyRoutes.js";
 import comparisonRoutes from "./routes/comparisonRoutes.js";
 import investmentRoutes from "./routes/investmentRoutes.js";
 import newsRoutes from "./routes/newsRoutes.js";
+import postRoutes from "./routes/postRoutes.js";
+import commentRoutes from "./routes/commentRoutes.js";
 import homeRoutes from "./routes/homeRoutes.js";
 
 // 3. 공통 미들웨어
@@ -91,6 +93,8 @@ app.use("/companies", companyRoutes);
 app.use("/comparisons", comparisonRoutes);
 app.use("/investments", investmentRoutes);
 app.use("/news", newsRoutes);
+app.use("/posts", postRoutes);
+app.use("/comments", commentRoutes);
 app.use("/home", homeRoutes);
 
 // 13. 존재하지 않는 API 처리
