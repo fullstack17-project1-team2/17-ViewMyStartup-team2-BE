@@ -1,4 +1,6 @@
 import prisma from "../config/prisma.js";
+import { Prisma } from "../generated/prisma/client.ts";
+import BadRequestException from "../exceptions/BadRequestException.js";
 import NotFoundException from "../exceptions/NotFoundException.js";
 import NotImplementedException from "../exceptions/NotImplementedException.js";
 import { getPagination, getPaginationData } from "../utils/pagination.js";
@@ -122,37 +124,80 @@ export async function getCompanyDetail(id) {
   return company;
 }
 
+// 주변 순위 정렬 조건 (허용된 4가지 조합만 SQL 조각으로 미리 정의)
+// Map을 사용하여 __proto__ 등 상속 프로퍼티가 정렬 조건으로 선택되지 않도록 한다.
+const rankingOrderSql = new Map([
+  ["revenue:asc", Prisma.sql`revenue ASC`],
+  ["revenue:desc", Prisma.sql`revenue DESC`],
+  ["employees:asc", Prisma.sql`employees ASC`],
+  ["employees:desc", Prisma.sql`employees DESC`],
+]);
+
 // 나의 기업 비교 결과 - 기업 순위 확인하기
 export async function getCompanyRankings(id, query) {
   const { sortBy, order } = query;
 
-  // 전체 기업 조회 및 정렬
-  const companies = await prisma.company.findMany({
-    omit: {
-      myCompareCount: true,
-      compareCount: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-    orderBy: [{ [sortBy]: order }, { id: "asc" }],
-  });
+  // 허용된 정렬 조건만 선택 (사용자 입력을 SQL 문자열에 직접 넣지 않음)
+  const orderSql = rankingOrderSql.get(`${sortBy}:${order}`);
 
-  let rank = 0;
+  if (!orderSql) {
+    throw new BadRequestException("요청 데이터가 올바르지 않습니다.");
+  }
 
-  // 전체 기업 순위 부여
-  const rankedCompanies = companies.map((company, index) => {
-    if (index === 0) {
-      rank = 1;
-    } else if (company[sortBy] !== companies[index - 1][sortBy]) {
-      rank = index + 1;
-    }
-
-    return { ...company, investmentRank: rank };
-  });
+  // PostgreSQL에서 전체 기업 순위 계산 후 주변 기업 최대 5개만 조회
+  // - RANK(): 경쟁 순위 (정렬 기준값만 사용)
+  // - ROW_NUMBER(): 정렬된 위치 (정렬 기준값 + id ASC)
+  // - 시작 위치: GREATEST(1, LEAST(내 위치 - 2, 전체 수 - 4))
+  const rows = await prisma.$queryRaw`
+    WITH ranked_companies AS (
+      SELECT
+        id,
+        RANK() OVER (ORDER BY ${orderSql}) AS investment_rank,
+        ROW_NUMBER() OVER (ORDER BY ${orderSql}, id ASC) AS row_num,
+        COUNT(*) OVER () AS total_count
+      FROM public.companies
+    ),
+    target_company AS (
+      SELECT
+        row_num,
+        total_count
+      FROM ranked_companies
+      WHERE id = ${id}
+    ),
+    window_bounds AS (
+      SELECT
+        GREATEST(1, LEAST(row_num - 2, total_count - 4)) AS start_row
+      FROM target_company
+    ),
+    nearby_companies AS (
+      SELECT
+        r.id,
+        r.investment_rank,
+        r.row_num
+      FROM ranked_companies r
+      CROSS JOIN window_bounds w
+      WHERE r.row_num BETWEEN w.start_row AND w.start_row + 4
+    )
+    SELECT
+      c.id,
+      c.name,
+      c.category,
+      c.description,
+      c.funding,
+      c.revenue,
+      c.employees,
+      c.logo_url AS "logoUrl",
+      n.investment_rank AS "investmentRank",
+      n.row_num
+    FROM nearby_companies n
+    JOIN public.companies c
+      ON c.id = n.id
+    ORDER BY n.row_num ASC
+  `;
 
   // 내 기업의 인덱스 찾기
-  const myCompanyIndex = rankedCompanies.findIndex((company) => {
-    return company.id === id;
+  const myCompanyIndex = rows.findIndex((row) => {
+    return row.id === id;
   });
 
   // 존재하지 않는 기업 예외 처리
@@ -160,28 +205,22 @@ export async function getCompanyRankings(id, query) {
     throw new NotFoundException("기업을 찾을 수 없습니다.");
   }
 
-  // 주변 기업 조회 범위 계산하기
-  let startIndex = myCompanyIndex - 2;
-  let endIndex = myCompanyIndex + 3;
-
-  if (startIndex < 0) {
-    startIndex = 0;
-    endIndex = 5;
-  }
-  if (endIndex > rankedCompanies.length) {
-    startIndex = rankedCompanies.length - 5;
-    endIndex = rankedCompanies.length;
-  }
-
-  // 전체 기업이 5개 미만일 경우
-  if (rankedCompanies.length < 5) {
-    startIndex = 0;
-    endIndex = rankedCompanies.length;
-  }
+  // 기존 응답 형식으로 변환 (row_num 제외, 순위는 number로 변환, 금액은 BigInt 유지)
+  const rankedCompanies = rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    description: row.description,
+    funding: row.funding,
+    revenue: row.revenue,
+    employees: row.employees,
+    logoUrl: row.logoUrl,
+    investmentRank: Number(row.investmentRank),
+  }));
 
   const myCompany = rankedCompanies[myCompanyIndex];
-  const higher = rankedCompanies.slice(startIndex, myCompanyIndex);
-  const lower = rankedCompanies.slice(myCompanyIndex + 1, endIndex);
+  const higher = rankedCompanies.slice(0, myCompanyIndex);
+  const lower = rankedCompanies.slice(myCompanyIndex + 1);
 
   return { myCompany, higher, lower };
 }
