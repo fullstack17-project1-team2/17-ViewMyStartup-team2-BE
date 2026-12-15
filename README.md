@@ -2,7 +2,7 @@
 
 스타트업의 기업 정보를 조회하고, 주요 지표를 비교하며, 모의 투자를 체험하는 웹 서비스입니다. 최신 스타트업 뉴스도 제공합니다.
 
-> 현재 상태: 팀 개발을 위한 공통 환경 및 API 스캐폴드 구축 완료. 실제 Service 로직, 뉴스 외부 API 연동, Swagger 및 Postman Collection은 구현 예정입니다.
+> 현재 상태: 팀 개발을 위한 공통 환경 및 API 스캐폴드 구축 완료. 실제 Service 로직, 뉴스 외부 API 연동 및 Postman Collection은 구현 예정입니다.
 
 ## 1. 기술 스택
 
@@ -70,11 +70,17 @@ vms-backend/
 ├── sql/
 │   ├── ddl/
 │   │   ├── 01_company_ddl.sql
-│   │   └── 02_investment_ddl.sql
+│   │   ├── 02_investment_ddl.sql
+│   │   ├── 03_post_ddl.sql
+│   │   └── 04_comment_ddl.sql
 │   └── dml/
 │       ├── 01_company_dml.sql
-│       └── 02_investment_dml.sql
-├── public/images/companies/       # 기업 로고 20개
+│       ├── 02_investment_dml.sql
+│       ├── 04_post_dml.sql
+│       └── 05_comment_dml.sql
+├── scripts/
+│   └── setup-board-db.mjs         # 게시판 DB 동기화 및 Prisma Client 생성
+├── public/images/companies/       # 초기 기업 로고 20개
 ├── prisma7.config.ts
 ├── docker-compose.yml
 ├── .dockerignore
@@ -198,9 +204,16 @@ erDiagram
 | 1 | sql/ddl/01_company_ddl.sql | 기업 테이블 생성 |
 | 2 | sql/ddl/02_investment_ddl.sql | 투자 테이블 생성 |
 | 3 | sql/dml/01_company_dml.sql | 초기 기업 20개 삽입 |
-| 4 | sql/dml/02_investment_dml.sql | 개발용 모의 투자 50개 삽입 |
+| 4 | sql/dml/03_figma_example_companies_dml.sql | Figma 화면 예시 기업 13개 추가 |
+| 5 | sql/dml/02_investment_dml.sql | 개발용 모의 투자 50개 삽입 |
+| 6 | sql/ddl/03_post_ddl.sql | 게시글 테이블 생성 |
+| 7 | sql/ddl/04_comment_ddl.sql | 댓글 테이블 생성 |
+| 8 | sql/dml/04_post_dml.sql | 게시글 시드 데이터 삽입 |
+| 9 | sql/dml/05_comment_dml.sql | 댓글 시드 데이터 삽입 |
 
-Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합니다. 초기 개발 데이터 기준 기업 20개, 투자 50개, 투자 기업 16개, 모의 투자 총액 175,000,000,000원입니다. 기존 데이터는 `vms_postgres_v2_data`라는 Compose 볼륨에 유지됩니다(실제 이름에는 프로젝트 접두사가 붙을 수 있습니다).
+Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합니다. 초기 개발 데이터 기준 기업 33개(기존 20개와 Figma 예시 13개), 투자 50개, 투자 기업 16개, 모의 투자 총액 175,000,000,000원입니다. Figma 예시 기업의 지표는 개발용 임시 값이며 로고는 등록되어 있지 않습니다. 기존 데이터는 `vms_postgres_v2_data`라는 Compose 볼륨에 유지됩니다(실제 이름에는 프로젝트 접두사가 붙을 수 있습니다).
+
+기존 DB 볼륨을 사용하는 경우 초기화 스크립트가 자동 재실행되지 않습니다. 해당 DB에서 `sql/dml/03_figma_example_companies_dml.sql`을 한 번 실행하면 중복 없이 Figma 예시 기업을 추가할 수 있습니다.
 
 기존 볼륨에서는 초기 SQL이 자동 재실행되지 않습니다. `docker compose down -v`는 볼륨 삭제를 수반하므로 임의 실행하지 않습니다. 초기화 실패 시 로그와 데이터 상태를 확인하고 팀과 협의하여 복구합니다.
 
@@ -215,9 +228,78 @@ Compose가 최초 빈 데이터 디렉터리 초기화 시 위 SQL을 실행합�
 5. `npm run prisma:format`, `npm run prisma:validate`, `npm run prisma:generate`를 실행합니다.
 6. SQL과 Schema 변경을 함께 공유하고 관련 API를 검증합니다.
 
+### 4-4. 자유게시판 DB 동기화
+
+#### 기존 DB를 사용하는 팀원
+
+최신 develop을 반영한 뒤 저장소 루트에서 실행합니다. **PostgreSQL 컨테이너가 실행 중이어야 합니다**(`npm run db:status`, 중지 상태라면 `npm run db:up`).
+
+macOS 및 일반 터미널:
+
+```bash
+npm run db:board:setup
+```
+
+Windows PowerShell에서 npm 실행 정책 오류가 발생하는 경우:
+
+```powershell
+npm.cmd run db:board:setup
+```
+
+완료 후 백엔드 서버를 재시작합니다. 이 명령은 게시판 테이블과 시드를 필요한 경우에만 적용하고 `prisma:validate`, `prisma:generate`를 실행합니다.
+
+| DB 상태 | 처리 |
+| --- | --- |
+| 게시판 테이블 없음 | DDL 및 시드 적용 |
+| 게시판 테이블이 있고 비어 있음 | 시드 적용 (게시글과 댓글을 모두 삭제한 경우도 해당) |
+| 게시글과 댓글이 있음 | SQL 생략 |
+| 게시글만 있고 댓글 0개 | 경고 후 SQL 생략 |
+| 기업·투자 테이블 없음, 게시판 테이블이 하나만 있음, 구조가 다름 | 변경 없이 중단 |
+
+#### 신규 개발 환경
+
+새 Docker 볼륨을 사용하면 초기화 과정(4-2)에서 게시판 DDL/DML까지 자동 적용됩니다. 이후 동기화 명령을 실행해도 시드는 중복 생성되지 않습니다.
+
+#### 시드 데이터 (개발용 테스트 데이터)
+
+- 게시글 21개, 댓글 74개 (게시글별 댓글 0~6개)
+- 테스트 비밀번호: `test1234`
+
+#### 댓글 수
+
+댓글 수는 DB 컬럼에 저장하지 않고 게시글을 조회할 때 Prisma `_count`(`_count: { select: { comments: true } }`)로 계산합니다. API 응답 필드명은 `commentCount`를 유지합니다.
+
+#### 이전 게시판 구조를 적용한 DB
+
+`posts.comment_count` 컬럼이 있는 DB만 해당합니다. 새 볼륨이나 게시판 테이블이 없는 DB는 별도 작업이 없습니다.
+
+1. 최신 코드를 반영합니다.
+2. DataGrip에서 로컬 DB에 접속해 다음 SQL을 한 번 실행합니다.
+
+   ```sql
+   ALTER TABLE public.posts DROP COLUMN comment_count;
+   ```
+
+3. `npm run db:board:setup`을 실행합니다.
+4. 백엔드 서버를 재시작합니다.
+
+게시글과 댓글은 유지되고 `comment_count` 값만 삭제되며, 해당 컬럼의 CHECK 제약조건도 함께 삭제됩니다. 2번을 실행하지 않고 3번을 실행하면 "구조가 DDL과 다릅니다"로 중단되고 데이터는 변경되지 않습니다.
+
+#### 주의사항
+
+- 기존 Docker 볼륨을 삭제할 필요가 없으며, 기존 기업·투자 데이터는 유지됩니다. **`docker compose down -v`는 실행하지 않습니다.**
+- 컨테이너를 재시작해도 기존 볼륨에는 신규 초기화 SQL이 적용되지 않습니다.
+- `prisma:pull`은 필요하지 않으며 Prisma Migration 및 db push는 사용하지 않습니다.
+- 동기화 명령을 여러 세션에서 동시에 실행하지 않습니다.
+- SQL 일부만 적용된 경우 임의로 재실행하지 말고 오류 내용을 먼저 확인합니다.
+- "게시글만 있고 댓글 0개" 경고는 직접 작성한 글만 있거나 댓글을 삭제한 정상 상태일 수 있습니다. 댓글 시드가 적용되지 않은 부분 적용 상태로 확인된 경우에만 `sql/dml/05_comment_dml.sql`을 한 번 실행합니다.
+- 로컬 Docker DB 전용입니다. 원격 DB 및 배포 DB에는 사용하지 않습니다.
+
 ## 5. API 구현 기준
 
-기준 문서: **★VMS_API_1.2.1_Revised.pdf (2026-12-01, 18페이지)**. 팀 공유 문서를 참조합니다. 저장소 내 문서 경로와 Swagger `/api-docs`는 아직 확정·구축되지 않았습니다.
+기준 문서: **★VMS_API_1.2.1_Revised.pdf (2026-12-01, 18페이지)**. 팀 공유 문서를 참조합니다. 저장소 내 문서 경로는 아직 확정되지 않았습니다. Swagger UI는 서버 실행 후 `/api-docs/`에서, OpenAPI JSON은 `/openapi.json`에서 확인합니다.
+
+자유게시판·댓글 API(`/posts`, `/comments`)의 상세 요청·응답 및 검증 정책은 **자유게시판 API 명세서 v1.7**(독립 설계본, 팀 최종 승인 전)과 Swagger를 참조합니다.
 
 Base URL: `http://localhost:3000` (별도 `/api` 접두사 없음). 로그인/JWT를 사용하지 않습니다.
 
@@ -234,8 +316,19 @@ Base URL: `http://localhost:3000` (별도 `/api` 접두사 없음). 로그인/JW
 | PATCH | `/investments/:investmentId` | 투자 코멘트 수정 | 200 |
 | DELETE | `/investments/:investmentId` | 투자 삭제 | 200 |
 | GET | `/news` | 최신 스타트업 뉴스 | 200 |
+| GET | `/posts` | 게시글 목록 | 200 |
+| GET | `/posts/:postId` | 게시글 상세 | 200 |
+| POST | `/posts` | 게시글 등록 | 201 |
+| PATCH | `/posts/:postId` | 게시글 수정 | 200 |
+| DELETE | `/posts/:postId` | 게시글 삭제 | 200 |
+| GET | `/posts/:postId/comments` | 댓글 목록 | 200 |
+| POST | `/posts/:postId/comments` | 댓글 등록 | 201 |
+| PATCH | `/comments/:commentId` | 댓글 수정 | 200 |
+| DELETE | `/comments/:commentId` | 댓글 삭제 | 200 |
 
 위 상태는 구현 완료 후의 목표입니다. 현재 정상 요청은 Service의 `NotImplementedException`에 의해 501을 반환합니다. 정적 경로 `/companies/comparison-status`는 동적 `/:id`보다 먼저 등록합니다.
+
+자유게시판·댓글 API 9개는 구현되어 있으며, 위 501 설명의 대상이 아닙니다.
 
 ### 5-1. 공통 요청·응답
 
@@ -332,6 +425,7 @@ Service의 501 예외는 실제 기능 구현 시 교체합니다. 기존 Contro
 | npm run db:down | 컨테이너 종료(볼륨 유지) |
 | npm run db:status | 컨테이너 상태 |
 | npm run db:logs | PostgreSQL 로그 |
+| npm run db:board:setup | 게시판 DB 동기화 및 Client 생성 |
 | npm run prisma:generate | Client 생성 |
 | npm run prisma:pull | DB 구조 introspection |
 | npm run prisma:validate | Schema 검사 |

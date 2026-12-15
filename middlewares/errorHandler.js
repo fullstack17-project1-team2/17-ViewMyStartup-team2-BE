@@ -88,7 +88,7 @@ export default function errorHandler(err, req, res, next) {
   }
 
   // 7. 예상하지 못한 서버 내부 오류
-  console.error("[Server Error] Unexpected error");
+  console.error("[Server Error] Unexpected error", err);
 
   return errorResponse(
     res,
